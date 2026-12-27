@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سجل صرف أصناف الطوارئ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Arabic Font: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <div id="login-overlay" class="fixed inset-0 bg-slate-900 z-50 hidden items-center justify-center p-4">
+        <form id="login-form" class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4">
+            <h2 class="text-lg font-bold text-slate-800">تسجيل الدخول</h2>
+            <input type="email" id="login-email" required placeholder="البريد الإلكتروني" autocomplete="username" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+            <input type="password" id="login-password" required placeholder="كلمة السر" autocomplete="current-password" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+            <p id="login-error" class="text-sm text-rose-600"></p>
+            <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl">دخول</button>
+        </form>
+    </div>
+
+    <!-- Top Header -->
+    <header class="bg-gradient-to-l from-sky-700 via-blue-700 to-slate-800 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20 shrink-0">
+                        <svg class="w-6 h-6 text-sky-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">سجل صرف أصناف الطوارئ</h1>
+                        <p class="text-xs sm:text-sm text-sky-100/90">إدارة المنصرف اليومي والأرصدة مع حفظ سحابي فوري ودائم</p>
+                    </div>
+                </div>
+                <button type="button" id="logout-btn" class="hidden text-xs font-semibold underline self-start sm:self-auto">تسجيل الخروج</button>
+                <div id="sync-status" class="flex items-center gap-2 text-xs bg-white/10 px-3.5 py-2 rounded-xl border border-white/15 self-start sm:self-auto">
+                    <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="sync-text" class="font-semibold">جاري الاتصال والمزامنة...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-slate-900/25 border-t border-white/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto custom-scroll gap-1 sm:gap-2">
+                <button data-tab="daily" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 border-sky-300 text-white bg-white/10">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    التسجيل اليومي
+                </button>
+                <button data-tab="inventory" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 border-transparent text-sky-100/80 hover:text-white hover:bg-white/5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    الأرصدة وإدارة الرصيد
+                </button>
+                <button data-tab="monthly" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 border-transparent text-sky-100/80 hover:text-white hover:bg-white/5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    التقرير الشهري
+                </button>
+                <button data-tab="range" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 border-transparent text-sky-100/80 hover:text-white hover:bg-white/5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    تقرير الفترة والنسخ الاحتياطي
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Toast Notifications -->
+        <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+        <!-- TAB 1: DAILY DISPENSING -->
+        <section id="tab-daily" class="tab-panel space-y-6">
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">حركات الصرف اليوم</p>
+                        <p id="stat-today-count" class="text-3xl font-extrabold text-blue-700 mt-1">0</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">إجمالي الكميات المنصرفة</p>
+                        <p id="stat-total-dispensed" class="text-3xl font-extrabold text-emerald-700 mt-1">0</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">عدد الأصناف المسجلة</p>
+                        <p id="stat-items-count" class="text-3xl font-extrabold text-slate-800 mt-1">0</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dispensing Form -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                    تسجيل عملية صرف جديدة
+                </h2>
+                <form id="dispense-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+                    <div class="lg:col-span-2">
+                        <label for="disp-date" class="block text-sm font-semibold text-slate-700 mb-1">التاريخ</label>
+                        <input type="date" id="disp-date" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="lg:col-span-4">
+                        <label for="disp-item" class="block text-sm font-semibold text-slate-700 mb-1">اسم الصنف (ابحث أو اختر)</label>
+                        <input type="text" id="disp-item" list="items-datalist" placeholder="اكتب اسم الصنف..." required autocomplete="off" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                        <datalist id="items-datalist"></datalist>
+                    </div>
+                    <div class="lg:col-span-2">
+                        <label for="disp-qty" class="block text-sm font-semibold text-slate-700 mb-1">الكمية المنصرفة</label>
+                        <input type="number" id="disp-qty" min="0.1" step="any" placeholder="مثلاً: 2" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="lg:col-span-2">
+                        <label for="disp-note" class="block text-sm font-semibold text-slate-700 mb-1">ملاحظة (اختياري)</label>
+                        <input type="text" id="disp-note" placeholder="وردية / ملاحظة..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="lg:col-span-2">
+                        <button type="submit" id="disp-submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                            تسجيل الصرف
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Dispensing Log Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h2 class="text-lg font-bold text-slate-800">سجل الصرف اليومي</h2>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="log-search" placeholder="بحث باسم الصنف أو الملاحظة..." class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <input type="date" id="log-date-filter" class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <button id="clear-log-filters" type="button" class="px-3 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors">مسح الفلتر</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto custom-scroll">
+                    <table class="w-full text-sm text-right">
+                        <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 whitespace-nowrap">#</th>
+                                <th class="px-4 py-3 whitespace-nowrap">التاريخ</th>
+                                <th class="px-4 py-3 whitespace-nowrap">اسم الصنف</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">الكمية المنصرفة</th>
+                                <th class="px-4 py-3 whitespace-nowrap">ملاحظة</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="log-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+                <div id="log-empty-state" class="hidden p-10 text-center text-slate-400">
+                    لا توجد عمليات صرف مسجلة مطابقة للبحث.
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: INVENTORY & BALANCE MANAGEMENT -->
+        <section id="tab-inventory" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center">
+                <div class="flex-1 flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="inv-search" placeholder="ابحث في قائمة الأصناف..." class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    <select id="inv-status-filter" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="all">جميع الحالات</option>
+                        <option value="in">متوفر (&gt; 5)</option>
+                        <option value="low">منخفض (1 - 5)</option>
+                        <option value="zero">نفد / سالب (&le; 0)</option>
+                    </select>
+                </div>
+                <button id="open-add-item-modal" type="button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2 whitespace-nowrap">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    إضافة صنف جديد
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto custom-scroll">
+                    <table class="w-full text-sm text-right">
+                        <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 whitespace-nowrap">#</th>
+                                <th class="px-4 py-3 whitespace-nowrap">اسم الصنف</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">الافتتاحي</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">المضاف (+)</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">المخصوم (-)</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">المنصرف</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">الرصيد المتبقي</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">إدارة الرصيد</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inv-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: MONTHLY REPORT -->
+        <section id="tab-monthly" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+                    <div>
+                        <label for="monthly-picker" class="block text-sm font-semibold text-slate-700 mb-1">اختر الشهر والسنة</label>
+                        <input type="month" id="monthly-picker" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="monthly-search" class="block text-sm font-semibold text-slate-700 mb-1">بحث سريع</label>
+                        <input type="text" id="monthly-search" placeholder="اسم الصنف..." class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <label class="inline-flex items-center gap-2 cursor-pointer pb-2.5 text-sm text-slate-700 select-none">
+                        <input type="checkbox" id="monthly-only-active" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
+                        <span>عرض المنصرف فقط (&gt; 0)</span>
+                    </label>
+                </div>
+                <div class="bg-blue-50 border border-blue-100 rounded-xl px-4 py-2.5 text-center sm:text-left">
+                    <p class="text-xs text-blue-700 font-medium">إجمالي المنصرف في الشهر</p>
+                    <p id="monthly-grand-total" class="text-2xl font-extrabold text-blue-800">0</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto custom-scroll">
+                    <table class="w-full text-sm text-right">
+                        <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 whitespace-nowrap">#</th>
+                                <th class="px-4 py-3 whitespace-nowrap">اسم الصنف</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">إجمالي المنصرف خلال الشهر</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthly-table-body" class="divide-y divide-slate-100"></tbody>
+                        <tfoot class="bg-slate-100 font-bold border-t-2 border-slate-200">
+                            <tr>
+                                <td colspan="2" class="px-4 py-3">الإجمالي الكلي</td>
+                                <td id="monthly-foot-total" class="px-4 py-3 text-center text-blue-800 text-base">0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: DATE RANGE REPORT & BACKUP -->
+        <section id="tab-range" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <h2 class="text-lg font-bold text-slate-800">تقرير الفترة (بين تاريخين)</h2>
+                <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+                    <div>
+                        <label for="range-from" class="block text-sm font-semibold text-slate-700 mb-1">من تاريخ</label>
+                        <input type="date" id="range-from" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="range-to" class="block text-sm font-semibold text-slate-700 mb-1">إلى تاريخ</label>
+                        <input type="date" id="range-to" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <label class="inline-flex items-center gap-2 cursor-pointer pb-2.5 text-sm text-slate-700 select-none">
+                        <input type="checkbox" id="range-only-active" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
+                        <span>عرض الأصناف المتحركة فقط</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-800 mb-3">التصدير والنسخ الاحتياطي</h2>
+                <div class="flex flex-wrap gap-3">
+                    <button id="export-log-csv" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        تصدير سجل الصرف (CSV/Excel)
+                    </button>
+                    <button id="export-inv-csv" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        تصدير الأرصدة (CSV/Excel)
+                    </button>
+                    <button id="export-json" type="button" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-sm font-bold transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                        نسخ احتياطي (JSON)
+                    </button>
+                    <label class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition-colors flex items-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        استعادة نسخة (JSON)
+                        <input type="file" id="import-json" accept=".json" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto custom-scroll">
+                    <table class="w-full text-sm text-right">
+                        <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 whitespace-nowrap">#</th>
+                                <th class="px-4 py-3 whitespace-nowrap">اسم الصنف</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">إجمالي الرصيد المتاح</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">المنصرف بين التاريخين</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">الرصيد بعد المنصرف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="range-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: Adjust Balance (+ Add / - Subtract Transaction) -->
+    <div id="balance-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="balance-modal-title" class="text-lg font-bold text-slate-800">تعديل الرصيد</h3>
+                <button type="button" class="close-modal text-slate-400 hover:text-slate-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="balance-form" class="p-5 space-y-4">
+                <input type="hidden" id="bm-item-id">
+                <input type="hidden" id="bm-item-name">
+                <input type="hidden" id="bm-action">
+                <div class="bg-slate-50 rounded-xl p-3 text-sm">
+                    <p class="text-slate-500">الصنف:</p>
+                    <p id="bm-item-label" class="font-bold text-slate-800 text-base mt-0.5"></p>
+                    <p class="text-xs text-slate-500 mt-1">الرصيد الحالي المتبقي: <span id="bm-current-remaining" class="font-bold text-slate-800">0</span></p>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="bm-qty" class="block text-sm font-semibold text-slate-700 mb-1">الكمية</label>
+                        <input type="number" id="bm-qty" min="0.1" step="any" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="bm-date" class="block text-sm font-semibold text-slate-700 mb-1">التاريخ</label>
+                        <input type="date" id="bm-date" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label for="bm-reason" class="block text-sm font-semibold text-slate-700 mb-1">السبب / ملاحظة (اختياري)</label>
+                    <input type="text" id="bm-reason" placeholder="توريد مخزن / جرد / تالف..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">إلغاء</button>
+                    <button type="submit" id="bm-submit-btn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Add New Item -->
+    <div id="add-item-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-800">إضافة صنف جديد</h3>
+                <button type="button" class="close-modal text-slate-400 hover:text-slate-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="add-item-form" class="p-5 space-y-4">
+                <div>
+                    <label for="new-item-name" class="block text-sm font-semibold text-slate-700 mb-1">اسم الصنف</label>
+                    <input type="text" id="new-item-name" required placeholder="أدخل اسم الصنف الجديد..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label for="new-item-opening" class="block text-sm font-semibold text-slate-700 mb-1">الرصيد الافتتاحي</label>
+                    <input type="number" id="new-item-opening" min="0" step="any" value="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">إضافة الصنف</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Confirm Dialog -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 p-6 space-y-4">
+            <h3 id="confirm-title" class="text-lg font-bold text-slate-800">تأكيد العملية</h3>
+            <p id="confirm-message" class="text-sm text-slate-600"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="confirm-cancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">إلغاء</button>
+                <button type="button" id="confirm-ok" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
+        سجل صرف أصناف الطوارئ — مزامنة سحابية دائمة عبر قاعدة البيانات السحابية.
+    </footer>
+
+    <!-- Application Script with Firebase Firestore -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore, collection, doc, setDoc, addDoc, deleteDoc, getDocs, onSnapshot, writeBatch
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Exact 101 default items
+        const DEFAULT_ITEMS = [
+            "سنتو", "رومالكس", "زينول", "بريمبران", "فلادازول", "بيرفلجان", "ديكسا", "ضد", "سوليو", "سلفات",
+            "كابرون", "دايسنون", "دورميكم", "هيفي", "زيلوكين", "افدرين", "اتروبين", "بروبوفول", "ميثرجين", "تركيم",
+            "سكسنيل", "نورادرينالين", "كالسيوم", "انتودين", "تورسميد", "ادرينالين", "هيبارين", "سيفتراكسون", "بانتوبرازول", "دانست",
+            "كلكسان", "بوتاسيوم", "صوديوم", "بالميكورت", "اتروفنت", "كوناكيون", "اميكين 100", "بابال", "دوبراتيوكس", "لايت ماركين",
+            "تيرتام", "ميرونام", "تافينك", "سيفيبيم", "فانكوميسين 500 مجم", "فانكوميسين 1 جم", "فورتم", "جارامايسين", "امبيكتام 1.5", "تينام",
+            "اميكين 500", "انترفال", "بروستجمين فيال", "امينوفيللين", "دوبامين", "بروستاجمين امبول", "البيومين", "كوردارون", "ترايديل", "ميتوبرولول",
+            "ايبانوتين", "هيدرالازين", "اندرال", "ديجوكسين", "فلوميسيل", "سبازموفري", "ميثوتركسات", "ايزوبتن", "ديفلوكان", "كليندامايسين",
+            "لازكس 20", "الفابروستين", "اوميبرازول", "ملح", "رينجر", "جلوكوز 5%", "جلوكوز 10 %", "جلوكوز 25 %", "اميبارين", "بنامين",
+            "ايزوفلوران", "داينوجلاندين", "لابيبريس", "ابلات ريتارد", "الدوميت", "اموكسيسيلين 500", "حديد ق", "كالسيوم ق", "كابرون ق", "زيثرون ق",
+            "فلاجيل 500 ق", "بروفين 400 ق", "باراسيتامول 500 ق", "اورسوبلس ق", "سوبراكس ق", "كابوتين ق", "يوفامين ق", "بانتوبرازول ق", "فاركوليبن", "هيماجل",
+            "الفيوفاكت"
+        ];
+
+        // ====== الصق إعدادات Firebase هنا بدل null ======
+        const firebaseConfig = {
+            apiKey: "AIzaSyDt8XAOmZQ6Skr9fOjDbyP_VBbAZe87Fig",
+            authDomain: "emergency-log27.firebaseapp.com",
+            projectId: "emergency-log27",
+            storageBucket: "emergency-log27.firebasestorage.app",
+            messagingSenderId: "134823986198",
+            appId: "1:134823986198:web:7300c55f72f7bcb8206137"
+        };
+        // ================================================
+        const appId = 'emergency-dispense-app';
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let useLocalMode = false;
+        const LOCAL_STORAGE_KEY = 'emergency_dispense_app_state_v2';
+
+        // In-memory synchronized state
+        const state = {
+            items: [],        // { id, name, openingBalance, order }
+            dispenseLogs: [], // { id, date, itemName, qty, note, createdAt }
+            balanceTx: []     // { id, itemId, itemName, type: 'add'|'sub', qty, date, reason, createdAt }
+        };
+
+        function genId(prefix = 'id') {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        }
+
+        function saveLocalState() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+                setSyncStatus('ok', '✓ محفوظ محلياً تلقائياً');
+            } catch (e) {
+                console.error('Local save error:', e);
+                setSyncStatus('err', 'تعذر الحفظ المحلي');
+            }
+        }
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.items = Array.isArray(parsed.items) ? parsed.items : [];
+                    state.dispenseLogs = Array.isArray(parsed.dispenseLogs) ? parsed.dispenseLogs : [];
+                    state.balanceTx = Array.isArray(parsed.balanceTx) ? parsed.balanceTx : [];
+                }
+            } catch (e) {
+                console.error('Local load error:', e);
+            }
+
+            if (state.items.length === 0) {
+                state.items = DEFAULT_ITEMS.map((name, idx) => ({
+                    id: genId('item'),
+                    name,
+                    openingBalance: 0,
+                    order: idx + 1,
+                    createdAt: new Date().toISOString()
+                }));
+                saveLocalState();
+            }
+            renderAll();
+            setSyncStatus('ok', '✓ محفوظ محلياً تلقائياً');
+        }
+
+        function getTodayStr() {
+            const d = new Date();
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getCurrentMonthStr() {
+            return getTodayStr().slice(0, 7);
+        }
+        function esc(str) {
+            const div = document.createElement('div');
+            div.textContent = str ?? '';
+            return div.innerHTML.replace(/"/g, '&quot;');
+        }
+
+        function setSyncStatus(status, text) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-text');
+            label.textContent = text;
+            if (status === 'ok') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+            } else if (status === 'saving') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Custom Confirm Modal
+        let confirmCallback = null;
+        function showConfirm(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        document.getElementById('confirm-cancel').addEventListener('click', () => {
+            const m = document.getElementById('confirm-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+            confirmCallback = null;
+        });
+        document.getElementById('confirm-ok').addEventListener('click', () => {
+            const m = document.getElementById('confirm-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+            if (typeof confirmCallback === 'function') confirmCallback();
+            confirmCallback = null;
+        });
+
+        // Collection references helper (Strict RULE 1 public/data path for shared workspace persistence)
+        function colRef(name) {
+            return collection(db, 'artifacts', appId, 'public', 'data', name);
+        }
+
+        // Compute aggregated maps
+        function computeMaps() {
+            const dispensedByItem = {};
+            for (const log of state.dispenseLogs) {
+                dispensedByItem[log.itemName] = (dispensedByItem[log.itemName] || 0) + Number(log.qty || 0);
+            }
+            const addedByItem = {};
+            const subByItem = {};
+            for (const tx of state.balanceTx) {
+                if (tx.type === 'add') {
+                    addedByItem[tx.itemName] = (addedByItem[tx.itemName] || 0) + Number(tx.qty || 0);
+                } else {
+                    subByItem[tx.itemName] = (subByItem[tx.itemName] || 0) + Number(tx.qty || 0);
+                }
+            }
+            return { dispensedByItem, addedByItem, subByItem };
+        }
+
+        // Render Functions
+        function renderDatalist() {
+            const dl = document.getElementById('items-datalist');
+            dl.innerHTML = state.items.map(i => `<option value="${esc(i.name)}"></option>`).join('');
+        }
+
+        function renderStats() {
+            const today = getTodayStr();
+            const todayCount = state.dispenseLogs.filter(l => l.date === today).length;
+            const totalDisp = state.dispenseLogs.reduce((sum, l) => sum + Number(l.qty || 0), 0);
+            document.getElementById('stat-today-count').textContent = todayCount;
+            document.getElementById('stat-total-dispensed').textContent = Number(totalDisp.toFixed(2));
+            document.getElementById('stat-items-count').textContent = state.items.length;
+        }
+
+        function renderLogTable() {
+            const search = document.getElementById('log-search').value.trim().toLowerCase();
+            const dateFilter = document.getElementById('log-date-filter').value;
+            const tbody = document.getElementById('log-table-body');
+            const emptyState = document.getElementById('log-empty-state');
+
+            const filtered = [...state.dispenseLogs]
+                .sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')))
+                .filter(entry => {
+                    if (dateFilter && entry.date !== dateFilter) return false;
+                    if (search) {
+                        return (entry.itemName || '').toLowerCase().includes(search) ||
+                               (entry.note || '').toLowerCase().includes(search);
+                    }
+                    return true;
+                });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            tbody.innerHTML = filtered.map((entry, idx) => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-4 py-3 text-slate-400 font-medium">${idx + 1}</td>
+                    <td class="px-4 py-3 font-mono text-xs sm:text-sm text-slate-600 whitespace-nowrap">${esc(entry.date)}</td>
+                    <td class="px-4 py-3 font-bold text-slate-800">${esc(entry.itemName)}</td>
+                    <td class="px-4 py-3 text-center">
+                        <span class="inline-block bg-blue-50 text-blue-700 font-bold px-2.5 py-0.5 rounded-lg">${entry.qty}</span>
+                    </td>
+                    <td class="px-4 py-3 text-slate-500 text-xs sm:text-sm">${esc(entry.note || '—')}</td>
+                    <td class="px-4 py-3 text-center">
+                        <button type="button" data-del-log="${esc(entry.id)}" class="del-log-btn text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg text-xs font-bold transition-colors">
+                            حذف
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            tbody.querySelectorAll('.del-log-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.delLog;
+                    showConfirm('حذف عملية صرف', 'هل أنت متأكد من حذف عملية الصرف هذه؟ سيتم تحديث الرصيد تلقائياً.', async () => {
+                        if (useLocalMode) {
+                            state.dispenseLogs = state.dispenseLogs.filter(l => l.id !== id);
+                            saveLocalState();
+                            renderAll();
+                            showToast('تم حذف عملية الصرف بنجاح');
+                            return;
+                        }
+                        if (!currentUser) return;
+                        setSyncStatus('saving', 'جاري الحذف...');
+                        try {
+                            await deleteDoc(doc(colRef('dispenseLogs'), id));
+                            setSyncStatus('ok', '✓ محفوظ تلقائياً');
+                            showToast('تم حذف عملية الصرف بنجاح');
+                        } catch (e) {
+                            console.error(e);
+                            setSyncStatus('err', 'خطأ في الاتصال');
+                            showToast('حدث خطأ أثناء الحذف', 'error');
+                        }
+                    });
+                });
+            });
+        }
+
+        function renderInventoryTable() {
+            const search = document.getElementById('inv-search').value.trim().toLowerCase();
+            const statusFilter = document.getElementById('inv-status-filter').value;
+            const tbody = document.getElementById('inv-table-body');
+            const { dispensedByItem, addedByItem, subByItem } = computeMaps();
+
+            const filtered = state.items.filter(item => {
+                const opening = Number(item.openingBalance || 0);
+                const added = addedByItem[item.name] || 0;
+                const sub = subByItem[item.name] || 0;
+                const disp = dispensedByItem[item.name] || 0;
+                const rem = opening + added - sub - disp;
+                if (search && !item.name.toLowerCase().includes(search)) return false;
+                if (statusFilter === 'in' && rem <= 5) return false;
+                if (statusFilter === 'low' && (rem <= 0 || rem > 5)) return false;
+                if (statusFilter === 'zero' && rem > 0) return false;
+                return true;
+            });
+
+            tbody.innerHTML = filtered.map((item, idx) => {
+                const opening = Number(item.openingBalance || 0);
+                const added = Number((addedByItem[item.name] || 0).toFixed(2));
+                const sub = Number((subByItem[item.name] || 0).toFixed(2));
+                const disp = Number((dispensedByItem[item.name] || 0).toFixed(2));
+                const rem = Number((opening + added - sub - disp).toFixed(2));
+
+                let badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                if (rem <= 0) badgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+                else if (rem <= 5) badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-4 py-3 text-slate-400">${idx + 1}</td>
+                        <td class="px-4 py-3 font-bold text-slate-800">${esc(item.name)}</td>
+                        <td class="px-4 py-3 text-center text-slate-700 font-medium">${opening}</td>
+                        <td class="px-4 py-3 text-center text-emerald-600 font-semibold">${added}</td>
+                        <td class="px-4 py-3 text-center text-amber-600 font-semibold">${sub}</td>
+                        <td class="px-4 py-3 text-center text-blue-600 font-semibold">${disp}</td>
+                        <td class="px-4 py-3 text-center">
+                            <span class="inline-block border font-bold px-3 py-0.5 rounded-full text-xs sm:text-sm ${badgeClass}">${rem}</span>
+                        </td>
+                        <td class="px-4 py-3 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button type="button" data-action="add" data-id="${esc(item.id)}" data-name="${esc(item.name)}" data-rem="${rem}" class="bal-btn px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs border border-emerald-200 transition-colors">+ رصيد</button>
+                                <button type="button" data-action="sub" data-id="${esc(item.id)}" data-name="${esc(item.name)}" data-rem="${rem}" class="bal-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs border border-amber-200 transition-colors">- خصم</button>
+                                <button type="button" data-del-item="${esc(item.id)}" data-name="${esc(item.name)}" class="del-item-btn px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs border border-rose-200 transition-colors">حذف</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.querySelectorAll('.bal-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    openBalanceModal(btn.dataset.id, btn.dataset.name, btn.dataset.action, btn.dataset.rem);
+                });
+            });
+            tbody.querySelectorAll('.del-item-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.delItem;
+                    const name = btn.dataset.name;
+                    showConfirm('حذف صنف', `هل أنت متأكد من حذف الصنف "${name}"؟`, async () => {
+                        if (useLocalMode) {
+                            state.items = state.items.filter(i => i.id !== id);
+                            saveLocalState();
+                            renderAll();
+                            showToast(`تم حذف الصنف "${name}"`);
+                            return;
+                        }
+                        if (!currentUser) return;
+                        setSyncStatus('saving', 'جاري الحذف...');
+                        try {
+                            await deleteDoc(doc(colRef('items'), id));
+                            setSyncStatus('ok', '✓ محفوظ تلقائياً');
+                            showToast(`تم حذف الصنف "${name}"`);
+                        } catch (e) {
+                            console.error(e);
+                            setSyncStatus('err', 'خطأ في الاتصال');
+                            showToast('تعذر حذف الصنف', 'error');
+                        }
+                    });
+                });
+            });
+        }
+
+        function openBalanceModal(id, name, action, remaining) {
+            document.getElementById('bm-item-id').value = id;
+            document.getElementById('bm-item-name').value = name;
+            document.getElementById('bm-action').value = action;
+            document.getElementById('bm-item-label').textContent = name;
+            document.getElementById('bm-current-remaining').textContent = remaining;
+            document.getElementById('bm-qty').value = '';
+            document.getElementById('bm-date').value = getTodayStr();
+            document.getElementById('bm-reason').value = '';
+
+            if (action === 'add') {
+                document.getElementById('balance-modal-title').textContent = 'إضافة رصيد للصنف';
+                document.getElementById('bm-submit-btn').className = 'px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold';
+                document.getElementById('bm-submit-btn').textContent = 'إضافة الرصيد';
+            } else {
+                document.getElementById('balance-modal-title').textContent = 'خصم / حذف رصيد';
+                document.getElementById('bm-submit-btn').className = 'px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold';
+                document.getElementById('bm-submit-btn').textContent = 'خصم الرصيد';
+            }
+
+            const modal = document.getElementById('balance-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('bm-qty').focus(), 100);
+        }
+
+        function renderMonthlyReport() {
+            const month = document.getElementById('monthly-picker').value || getCurrentMonthStr();
+            const search = document.getElementById('monthly-search').value.trim().toLowerCase();
+            const onlyActive = document.getElementById('monthly-only-active').checked;
+            const tbody = document.getElementById('monthly-table-body');
+
+            const monthMap = {};
+            for (const l of state.dispenseLogs) {
+                if (l.date && l.date.startsWith(month)) {
+                    monthMap[l.itemName] = (monthMap[l.itemName] || 0) + Number(l.qty || 0);
+                }
+            }
+
+            let grandTotal = 0;
+            const rows = [];
+            for (const item of state.items) {
+                const qty = monthMap[item.name] || 0;
+                grandTotal += qty;
+                if (search && !item.name.toLowerCase().includes(search)) continue;
+                if (onlyActive && qty <= 0) continue;
+                rows.push({ name: item.name, qty: Number(qty.toFixed(2)) });
+            }
+
+            document.getElementById('monthly-grand-total').textContent = Number(grandTotal.toFixed(2));
+            document.getElementById('monthly-foot-total').textContent = Number(grandTotal.toFixed(2));
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="px-4 py-8 text-center text-slate-400">لا توجد بيانات مطابقة.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows.map((r, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-2.5 text-slate-400">${idx + 1}</td>
+                    <td class="px-4 py-2.5 font-bold text-slate-800">${esc(r.name)}</td>
+                    <td class="px-4 py-2.5 text-center font-bold ${r.qty > 0 ? 'text-blue-700' : 'text-slate-400'}">${r.qty}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderRangeReport() {
+            const from = document.getElementById('range-from').value;
+            const to = document.getElementById('range-to').value;
+            const onlyActive = document.getElementById('range-only-active').checked;
+            const tbody = document.getElementById('range-table-body');
+
+            const { addedByItem, subByItem } = computeMaps();
+            const rangeDisp = {};
+            for (const l of state.dispenseLogs) {
+                if (from && l.date < from) continue;
+                if (to && l.date > to) continue;
+                rangeDisp[l.itemName] = (rangeDisp[l.itemName] || 0) + Number(l.qty || 0);
+            }
+
+            const rows = state.items.map(item => {
+                const available = Number(item.openingBalance || 0) + (addedByItem[item.name] || 0) - (subByItem[item.name] || 0);
+                const disp = rangeDisp[item.name] || 0;
+                const after = Number((available - disp).toFixed(2));
+                return { name: item.name, available: Number(available.toFixed(2)), disp: Number(disp.toFixed(2)), after };
+            }).filter(r => !onlyActive || r.disp > 0);
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">لا توجد أصناف متحركة في هذه الفترة.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows.map((r, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-2.5 text-slate-400">${idx + 1}</td>
+                    <td class="px-4 py-2.5 font-bold text-slate-800">${esc(r.name)}</td>
+                    <td class="px-4 py-2.5 text-center font-semibold text-slate-700">${r.available}</td>
+                    <td class="px-4 py-2.5 text-center font-bold text-blue-600">${r.disp}</td>
+                    <td class="px-4 py-2.5 text-center font-bold ${r.after <= 0 ? 'text-rose-600' : 'text-emerald-700'}">${r.after}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderAll() {
+            renderDatalist();
+            renderStats();
+            renderLogTable();
+            renderInventoryTable();
+            renderMonthlyReport();
+            renderRangeReport();
+        }
+
+        // Seed 101 default items on first run ONLY if items collection is empty
+        async function seedDefaultItemsIfEmpty() {
+            const snap = await getDocs(colRef('items'));
+            if (snap.empty) {
+                setSyncStatus('saving', 'جاري تجهيز الـ 101 صنف...');
+                const batch = writeBatch(db);
+                DEFAULT_ITEMS.forEach((name, idx) => {
+                    const ref = doc(colRef('items'));
+                    batch.set(ref, {
+                        name,
+                        openingBalance: 0,
+                        order: idx + 1,
+                        createdAt: new Date().toISOString()
+                    });
+                });
+                await batch.commit();
+            }
+        }
+
+        // Start Realtime Firestore Listeners
+        function startRealtimeListeners() {
+            onSnapshot(colRef('items'), (snap) => {
+                state.items = snap.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (a.order || 9999) - (b.order || 9999) || (a.name || '').localeCompare(b.name || '', 'ar'));
+                renderAll();
+                setSyncStatus('ok', '✓ محفوظ تلقائياً');
+            }, (err) => {
+                console.error('items snapshot error:', err);
+                setSyncStatus('err', 'تعذر المزامنة');
+            });
+
+            onSnapshot(colRef('dispenseLogs'), (snap) => {
+                state.dispenseLogs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAll();
+            }, (err) => {
+                console.error('dispenseLogs snapshot error:', err);
+            });
+
+            onSnapshot(colRef('balanceTransactions'), (snap) => {
+                state.balanceTx = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAll();
+            }, (err) => {
+                console.error('balanceTransactions snapshot error:', err);
+            });
+        }
+
+        // Download Helper
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        // Init UI Event Listeners
+        function initEvents() {
+            // Tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.tab;
+                    document.querySelectorAll('.tab-btn').forEach(b => {
+                        b.classList.remove('border-sky-300', 'text-white', 'bg-white/10');
+                        b.classList.add('border-transparent', 'text-sky-100/80');
+                    });
+                    btn.classList.add('border-sky-300', 'text-white', 'bg-white/10');
+                    btn.classList.remove('border-transparent', 'text-sky-100/80');
+                    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                    document.getElementById(`tab-${target}`).classList.remove('hidden');
+                });
+            });
+
+            // Dispense Form
+            document.getElementById('dispense-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const date = document.getElementById('disp-date').value || getTodayStr();
+                const itemName = document.getElementById('disp-item').value.trim();
+                const qty = Number(document.getElementById('disp-qty').value);
+                const note = document.getElementById('disp-note').value.trim();
+                if (!itemName || qty <= 0) {
+                    showToast('يرجى إدخال اسم الصنف وكمية صحيحة', 'error');
+                    return;
+                }
+
+                if (useLocalMode) {
+                    if (!state.items.some(i => i.name === itemName)) {
+                        state.items.push({
+                            id: genId('item'),
+                            name: itemName,
+                            openingBalance: 0,
+                            order: state.items.length + 1,
+                            createdAt: new Date().toISOString()
+                        });
+                    }
+                    state.dispenseLogs.push({
+                        id: genId('log'),
+                        date,
+                        itemName,
+                        qty,
+                        note,
+                        createdAt: new Date().toISOString()
+                    });
+                    saveLocalState();
+                    renderAll();
+                    document.getElementById('disp-item').value = '';
+                    document.getElementById('disp-qty').value = '';
+                    document.getElementById('disp-note').value = '';
+                    document.getElementById('disp-item').focus();
+                    showToast(`تم تسجيل صرف (${qty}) من "${itemName}"`);
+                    return;
+                }
+
+                if (!currentUser) return;
+                setSyncStatus('saving', 'جاري الحفظ...');
+                try {
+                    // Add item automatically if not found
+                    if (!state.items.some(i => i.name === itemName)) {
+                        await addDoc(colRef('items'), {
+                            name: itemName,
+                            openingBalance: 0,
+                            order: state.items.length + 1,
+                            createdAt: new Date().toISOString()
+                        });
+                    }
+                    await addDoc(colRef('dispenseLogs'), {
+                        date,
+                        itemName,
+                        qty,
+                        note,
+                        createdAt: new Date().toISOString()
+                    });
+                    document.getElementById('disp-item').value = '';
+                    document.getElementById('disp-qty').value = '';
+                    document.getElementById('disp-note').value = '';
+                    document.getElementById('disp-item').focus();
+                    setSyncStatus('ok', '✓ محفوظ تلقائياً');
+                    showToast(`تم تسجيل صرف (${qty}) من "${itemName}"`);
+                } catch (err) {
+                    console.error(err);
+                    setSyncStatus('err', 'خطأ في الحفظ');
+                    showToast('تعذر حفظ عملية الصرف', 'error');
+                }
+            });
+
+            // Filters
+            document.getElementById('log-search').addEventListener('input', renderLogTable);
+            document.getElementById('log-date-filter').addEventListener('change', renderLogTable);
+            document.getElementById('clear-log-filters').addEventListener('click', () => {
+                document.getElementById('log-search').value = '';
+                document.getElementById('log-date-filter').value = '';
+                renderLogTable();
+            });
+            document.getElementById('inv-search').addEventListener('input', renderInventoryTable);
+            document.getElementById('inv-status-filter').addEventListener('change', renderInventoryTable);
+            document.getElementById('monthly-picker').addEventListener('change', renderMonthlyReport);
+            document.getElementById('monthly-search').addEventListener('input', renderMonthlyReport);
+            document.getElementById('monthly-only-active').addEventListener('change', renderMonthlyReport);
+            document.getElementById('range-from').addEventListener('change', renderRangeReport);
+            document.getElementById('range-to').addEventListener('change', renderRangeReport);
+            document.getElementById('range-only-active').addEventListener('change', renderRangeReport);
+
+            // Balance Form Submit (+ / -)
+            document.getElementById('balance-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const itemId = document.getElementById('bm-item-id').value;
+                const itemName = document.getElementById('bm-item-name').value;
+                const type = document.getElementById('bm-action').value;
+                const qty = Number(document.getElementById('bm-qty').value);
+                const date = document.getElementById('bm-date').value || getTodayStr();
+                const reason = document.getElementById('bm-reason').value.trim();
+                if (qty <= 0) return;
+
+                if (useLocalMode) {
+                    state.balanceTx.push({
+                        id: genId('tx'),
+                        itemId,
+                        itemName,
+                        type,
+                        qty,
+                        date,
+                        reason,
+                        createdAt: new Date().toISOString()
+                    });
+                    saveLocalState();
+                    renderAll();
+                    document.getElementById('balance-modal').classList.add('hidden');
+                    document.getElementById('balance-modal').classList.remove('flex');
+                    showToast(type === 'add' ? `تمت إضافة ${qty} لرصيد "${itemName}"` : `تم خصم ${qty} من رصيد "${itemName}"`);
+                    return;
+                }
+
+                if (!currentUser) return;
+                setSyncStatus('saving', 'جاري حفظ الحركة...');
+                try {
+                    await addDoc(colRef('balanceTransactions'), {
+                        itemId,
+                        itemName,
+                        type,
+                        qty,
+                        date,
+                        reason,
+                        createdAt: new Date().toISOString()
+                    });
+                    document.getElementById('balance-modal').classList.add('hidden');
+                    document.getElementById('balance-modal').classList.remove('flex');
+                    setSyncStatus('ok', '✓ محفوظ تلقائياً');
+                    showToast(type === 'add' ? `تمت إضافة ${qty} لرصيد "${itemName}"` : `تم خصم ${qty} من رصيد "${itemName}"`);
+                } catch (err) {
+                    console.error(err);
+                    setSyncStatus('err', 'خطأ في الحفظ');
+                    showToast('تعذر حفظ حركة الرصيد', 'error');
+                }
+            });
+
+            // Add New Item Modal
+            document.getElementById('open-add-item-modal').addEventListener('click', () => {
+                document.getElementById('new-item-name').value = '';
+                document.getElementById('new-item-opening').value = '0';
+                const m = document.getElementById('add-item-modal');
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+                setTimeout(() => document.getElementById('new-item-name').focus(), 100);
+            });
+            document.getElementById('add-item-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('new-item-name').value.trim();
+                const openingBalance = Number(document.getElementById('new-item-opening').value || 0);
+                if (!name) return;
+                if (state.items.some(i => i.name === name)) {
+                    showToast('هذا الصنف موجود بالفعل!', 'error');
+                    return;
+                }
+
+                if (useLocalMode) {
+                    state.items.push({
+                        id: genId('item'),
+                        name,
+                        openingBalance,
+                        order: state.items.length + 1,
+                        createdAt: new Date().toISOString()
+                    });
+                    saveLocalState();
+                    renderAll();
+                    document.getElementById('add-item-modal').classList.add('hidden');
+                    document.getElementById('add-item-modal').classList.remove('flex');
+                    showToast(`تمت إضافة الصنف "${name}"`);
+                    return;
+                }
+
+                if (!currentUser) return;
+                setSyncStatus('saving', 'جاري إضافة الصنف...');
+                try {
+                    await addDoc(colRef('items'), {
+                        name,
+                        openingBalance,
+                        order: state.items.length + 1,
+                        createdAt: new Date().toISOString()
+                    });
+                    document.getElementById('add-item-modal').classList.add('hidden');
+                    document.getElementById('add-item-modal').classList.remove('flex');
+                    setSyncStatus('ok', '✓ محفوظ تلقائياً');
+                    showToast(`تمت إضافة الصنف "${name}"`);
+                } catch (err) {
+                    console.error(err);
+                    setSyncStatus('err', 'خطأ في الحفظ');
+                    showToast('تعذر إضافة الصنف', 'error');
+                }
+            });
+
+            // Close Modals
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#balance-modal, #add-item-modal').forEach(m => {
+                        m.classList.add('hidden');
+                        m.classList.remove('flex');
+                    });
+                });
+            });
+
+            // Export CSV Logs
+            document.getElementById('export-log-csv').addEventListener('click', () => {
+                const header = 'التاريخ,اسم الصنف,الكمية المنصرفة,ملاحظة\n';
+                const rows = state.dispenseLogs.map(l =>
+                    `${l.date},"${(l.itemName || '').replace(/"/g, '""')}",${l.qty},"${(l.note || '').replace(/"/g, '""')}"`
+                ).join('\n');
+                downloadFile('\uFEFF' + header + rows, `سجل_الصرف_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
+                showToast('تم تصدير سجل الصرف');
+            });
+
+            // Export CSV Inventory
+            document.getElementById('export-inv-csv').addEventListener('click', () => {
+                const { dispensedByItem, addedByItem, subByItem } = computeMaps();
+                const header = 'اسم الصنف,الافتتاحي,المضاف,المخصوم,المنصرف,المتبقي\n';
+                const rows = state.items.map(i => {
+                    const op = Number(i.openingBalance || 0);
+                    const add = addedByItem[i.name] || 0;
+                    const sub = subByItem[i.name] || 0;
+                    const disp = dispensedByItem[i.name] || 0;
+                    const rem = Number((op + add - sub - disp).toFixed(2));
+                    return `"${i.name.replace(/"/g, '""')}",${op},${add},${sub},${disp},${rem}`;
+                }).join('\n');
+                downloadFile('\uFEFF' + header + rows, `الأرصدة_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
+                showToast('تم تصدير الأرصدة');
+            });
+
+            // Export JSON Backup
+            document.getElementById('export-json').addEventListener('click', () => {
+                const payload = JSON.stringify(state, null, 2);
+                downloadFile(payload, `نسخة_احتياطية_الطوارئ_${getTodayStr()}.json`, 'application/json');
+                showToast('تم تحميل النسخة الاحتياطية (JSON)');
+            });
+
+            // Import JSON Backup into Firestore or LocalStorage
+            document.getElementById('import-json').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = async (ev) => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        if (useLocalMode) {
+                            if (Array.isArray(parsed.items)) state.items = parsed.items;
+                            if (Array.isArray(parsed.dispenseLogs)) state.dispenseLogs = parsed.dispenseLogs;
+                            if (Array.isArray(parsed.balanceTx)) state.balanceTx = parsed.balanceTx;
+                            saveLocalState();
+                            renderAll();
+                            showToast('تمت استعادة النسخة الاحتياطية بنجاح!');
+                            return;
+                        }
+                        if (!currentUser) return;
+                        setSyncStatus('saving', 'جاري استعادة النسخة...');
+                        const batch = writeBatch(db);
+                        if (Array.isArray(parsed.items)) {
+                            parsed.items.forEach(item => {
+                                const existing = state.items.find(i => i.name === item.name);
+                                const id = existing ? existing.id : item.id;
+                                const ref = id ? doc(colRef('items'), id) : doc(colRef('items'));
+                                batch.set(ref, {
+                                    name: item.name,
+                                    openingBalance: Number(item.openingBalance || item.stock || 0),
+                                    order: item.order || 999
+                                }, { merge: true });
+                            });
+                        }
+                        if (Array.isArray(parsed.dispenseLogs)) {
+                            parsed.dispenseLogs.forEach(l => {
+                                const ref = l.id ? doc(colRef('dispenseLogs'), l.id) : doc(colRef('dispenseLogs'));
+                                batch.set(ref, {
+                                    date: l.date,
+                                    itemName: l.itemName || l.item,
+                                    qty: Number(l.qty || 0),
+                                    note: l.note || '',
+                                    createdAt: l.createdAt || new Date().toISOString()
+                                });
+                            });
+                        }
+                        if (Array.isArray(parsed.balanceTx)) {
+                            parsed.balanceTx.forEach(t => {
+                                const ref = t.id ? doc(colRef('balanceTransactions'), t.id) : doc(colRef('balanceTransactions'));
+                                batch.set(ref, t);
+                            });
+                        }
+                        await batch.commit();
+                        setSyncStatus('ok', '✓ محفوظ تلقائياً');
+                        showToast('تمت استعادة النسخة الاحتياطية بنجاح!');
+                    } catch (err) {
+                        console.error(err);
+                        setSyncStatus('err', 'خطأ في الاستعادة');
+                        showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+        }
+
+        // Bootstrap App
+        async function bootstrap() {
+            const today = getTodayStr();
+            document.getElementById('disp-date').value = today;
+            document.getElementById('monthly-picker').value = getCurrentMonthStr();
+            document.getElementById('range-from').value = getCurrentMonthStr() + '-01';
+            document.getElementById('range-to').value = today;
+            initEvents();
+
+            if (!firebaseConfig) {
+                useLocalMode = true;
+                loadLocalState();
+                setSyncStatus('saving', 'محفوظ على هذا الجهاز فقط (بدون مزامنة)');
+                return;
+            }
+
+            const overlay = document.getElementById('login-overlay');
+            const showLogin = (show) => {
+                overlay.classList.toggle('hidden', !show);
+                overlay.classList.toggle('flex', show);
+            };
+            showLogin(true);
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+            } catch (err) {
+                console.error(err);
+                document.getElementById('login-error').textContent = 'إعدادات Firebase غير صحيحة';
+                return;
+            }
+
+            document.getElementById('login-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const errorBox = document.getElementById('login-error');
+                errorBox.textContent = '';
+                try {
+                    await signInWithEmailAndPassword(auth,
+                        document.getElementById('login-email').value.trim(),
+                        document.getElementById('login-password').value);
+                } catch (err) {
+                    console.error(err);
+                    errorBox.textContent = 'تعذر الدخول. راجع البريد وكلمة السر والاتصال.';
+                }
+            });
+
+            const logoutBtn = document.getElementById('logout-btn');
+            logoutBtn.addEventListener('click', async () => {
+                await signOut(auth);
+                location.reload();
+            });
+
+            let started = false;
+            onAuthStateChanged(auth, async (user) => {
+                currentUser = user;
+                showLogin(!user);
+                logoutBtn.classList.toggle('hidden', !user);
+                if (!user || started) return;
+                started = true;
+                try {
+                    await seedDefaultItemsIfEmpty();
+                    startRealtimeListeners();
+                } catch (err) {
+                    console.error(err);
+                    setSyncStatus('err', 'تعذر الاتصال بقاعدة البيانات');
+                }
+            });
+        }
+
+        bootstrap();
+    </script>
+</body>
+</html>
