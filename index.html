@@ -65,11 +65,12 @@
                         </svg>
                     </div>
                     <div>
-                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">سجل صرف أصناف الطوارئ</h1>
+                        <h1 id="page-title" class="text-xl sm:text-2xl font-bold tracking-tight">سجل صرف الصيدلية</h1>
                         <p class="text-xs sm:text-sm text-sky-100/90">إدارة المنصرف اليومي والأرصدة مع حفظ سحابي فوري ودائم</p>
                     </div>
                 </div>
                 <button type="button" id="logout-btn" class="hidden text-xs font-semibold underline self-start sm:self-auto">تسجيل الخروج</button>
+                <select id="pharmacy-select" class="rounded-xl bg-white text-slate-800 px-3 py-2 text-sm font-bold"></select>
                 <span id="who" class="text-sm font-bold"></span>
                 <div id="sync-status" class="flex items-center gap-2 text-xs bg-white/10 px-3.5 py-2 rounded-xl border border-white/15 self-start sm:self-auto">
                     <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
@@ -98,6 +99,7 @@
                     تقرير الفترة والنسخ الاحتياطي
                 </button>
                 <button data-tab="users" class="tab-btn hidden px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-sky-100/80">المستخدمين</button>
+                <button data-tab="summary" class="tab-btn hidden px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-sky-100/80">التقرير المجمع</button>
             </div>
         </nav>
     </header>
@@ -317,6 +319,15 @@
                 </div>
             </div>
 
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                <div class="p-5 flex flex-wrap items-center gap-3">
+                    <h2 class="text-lg font-bold text-slate-800">الصرف اليومي لكل صنف (خلال الفترة المحددة)</h2>
+                    <select id="daily-item" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+                    <button type="button" id="daily-export" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">تصدير CSV</button>
+                </div>
+                <div class="overflow-auto custom-scroll max-h-96"><table class="w-full text-sm text-right"><tbody id="daily-body" class="divide-y divide-slate-100"></tbody></table></div>
+            </div>
+
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
                 <h2 class="text-lg font-bold text-slate-800 mb-3">التصدير والنسخ الاحتياطي</h2>
                 <div class="flex flex-wrap gap-3">
@@ -360,6 +371,15 @@
         <section id="tab-users" class="tab-panel hidden space-y-4">
             <button type="button" id="add-user-btn" class="bg-blue-600 text-white font-bold px-5 py-2.5 rounded-xl">+ إضافة مستخدم</button>
             <div id="users-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+        <section id="tab-summary" class="tab-panel hidden space-y-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-wrap gap-3 items-center">
+                <select id="sum-mode" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"><option value="rem">الرصيد المتبقي</option><option value="disp">المنصرف خلال فترة</option></select>
+                <span id="sum-dates" class="hidden flex flex-wrap gap-2 items-center">من <input type="date" id="sum-from" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"> إلى <input type="date" id="sum-to" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"></span>
+                <input type="text" id="sum-search" placeholder="بحث باسم الصنف..." class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                <button type="button" id="sum-export" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">تصدير CSV</button>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto custom-scroll"><table class="w-full text-sm text-right"><thead id="sum-head" class="bg-slate-50"></thead><tbody id="sum-body" class="divide-y divide-slate-100"></tbody></table></div>
         </section>
     </main>
 
@@ -449,14 +469,35 @@
             <label class="block text-sm font-semibold">اسم المستخدم (إنجليزي)<input type="text" id="um-username" required dir="ltr" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label>
             <label class="block text-sm font-semibold">كلمة السر<input type="text" id="um-password" required dir="ltr" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label>
             <label class="flex items-center gap-2 text-sm font-bold"><input type="checkbox" id="um-active">الحساب مفعّل</label>
+            <p class="text-sm font-bold pt-2">الصيدليات المسموحة</p>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-pharmacy" value="er">الطوارئ</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-pharmacy" value="nafqa">النفقة</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-pharmacy" value="inpatient">الداخلي</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-pharmacy" value="outpatient">الخارجي</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-pharmacy" value="insurance">التأمين</label>
             <p class="text-sm font-bold pt-2">الصلاحيات (الصرف متاح للجميع)</p>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="stock">إضافة وخصم رصيد</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="addItem">إضافة صنف جديد</label>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="manageOld">تعديل وحذف أي حركة قديمة وحذف الأصناف</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="manageOld">تعديل وحذف أي حركة قديمة</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="transfer">التحويل بين الصيدليات</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="reports">التقارير وتصدير البيانات</label>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-100 text-sm font-semibold">إلغاء</button>
                 <button type="submit" id="um-submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">حفظ</button>
+            </div>
+        </form>
+    </div>
+    <div id="transfer-modal" class="fixed inset-0 bg-slate-900/50 z-40 hidden items-center justify-center p-4">
+        <form id="transfer-form" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 max-h-full overflow-y-auto">
+            <h3 class="text-lg font-bold">تحويل: <span id="tr-label"></span></h3>
+            <p class="text-sm text-slate-500">الرصيد المتاح: <span id="tr-remaining"></span></p>
+            <input type="hidden" id="tr-item-id">
+            <label class="block text-sm font-semibold">إلى صيدلية<select id="tr-to" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"></select></label>
+            <label class="block text-sm font-semibold">الكمية<input type="number" id="tr-qty" min="0.1" step="any" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label>
+            <label class="block text-sm font-semibold">ملاحظة<input type="text" id="tr-note" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-100 text-sm font-semibold">إلغاء</button>
+                <button type="submit" id="tr-submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">تحويل</button>
             </div>
         </form>
     </div>
@@ -473,14 +514,14 @@
     </div>
 
     <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
-        سجل صرف أصناف الطوارئ — مزامنة سحابية دائمة عبر قاعدة البيانات السحابية.
+        سجل صرف الصيدليات — مزامنة سحابية دائمة عبر قاعدة البيانات السحابية.
     </footer>
 
     <!-- Application Script with Firebase Firestore -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updatePassword, deleteUser, setPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, getDocs, onSnapshot, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, onSnapshot, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const DEFAULT_ITEMS = [
             "سنتو", "رومالكس", "زينول", "بريمبران", "فلادازول", "بيرفلجان", "ديكسا", "ضد", "سوليو", "سلفات",
@@ -507,10 +548,12 @@
         const appId = 'emergency-dispense-app';
         const ADMIN_EMAIL = 'michael.mohsen2110@gmail.com';
         const USER_DOMAIN = '@staff.emergency-log27.firebaseapp.com';
+        const PHARMACIES = { er: 'الطوارئ', nafqa: 'النفقة', inpatient: 'الداخلي', outpatient: 'الخارجي', insurance: 'التأمين' };
         const PERMS = {
+            transfer: 'التحويل بين الصيدليات',
             stock: 'إضافة وخصم رصيد',
             addItem: 'إضافة صنف جديد',
-            manageOld: 'تعديل وحذف أي حركة قديمة وحذف الأصناف',
+            manageOld: 'تعديل وحذف أي حركة قديمة',
             reports: 'التقارير وتصدير البيانات'
         };
 
@@ -521,6 +564,9 @@
 
         let me = null; // { uid, name, isAdmin, perms }
         const state = { items: [], dispenseLogs: [], balanceTx: [] };
+        let current = 'er';              // selected pharmacy
+        let allLogs = [], allTx = [];    // every pharmacy (admin only); staff hold the selected one
+        let dataListeners = [];
         let users = [];
         let passwords = {};
         let unsubscribers = [];
@@ -532,6 +578,11 @@
         const secretCol = () => collection(db, 'artifacts', appId, 'secrets');
         const can = perm => !!me && (me.isAdmin || me.perms[perm] === true);
         const num = v => Number(Number(v || 0).toFixed(2));
+
+        const myPharmacies = () => me.isAdmin ? Object.keys(PHARMACIES) : me.pharmacies;
+        const pharmacyOf = r => r.pharmacy || 'er';
+        // items are shared; each pharmacy has its own opening balance (the original field belongs to ER)
+        const openingFor = (item, ph) => Number(item.openings?.[ph] ?? (ph === 'er' ? item.openingBalance : 0) ?? 0);
 
         function esc(str) {
             const div = document.createElement('div');
@@ -591,26 +642,26 @@
             }
         }
 
-        const stamp = () => ({ byUid: me.uid, byName: me.name, createdAt: new Date().toISOString(), createdTs: serverTimestamp() });
+        const stamp = () => ({ pharmacy: current, byUid: me.uid, byName: me.name, createdAt: new Date().toISOString(), createdTs: serverTimestamp() });
 
-        function computeMaps() {
+        function computeMaps(logs = state.dispenseLogs, txs = state.balanceTx) {
             const dispensedByItem = {}, addedByItem = {}, subByItem = {};
-            for (const l of state.dispenseLogs) dispensedByItem[l.itemName] = (dispensedByItem[l.itemName] || 0) + Number(l.qty || 0);
-            for (const t of state.balanceTx) {
+            for (const l of logs) dispensedByItem[l.itemName] = (dispensedByItem[l.itemName] || 0) + Number(l.qty || 0);
+            for (const t of txs) {
                 const map = t.type === 'add' ? addedByItem : subByItem;
                 map[t.itemName] = (map[t.itemName] || 0) + Number(t.qty || 0);
             }
             return { dispensedByItem, addedByItem, subByItem };
         }
 
-        function remainingOf(item, maps) {
-            return num(Number(item.openingBalance || 0) + (maps.addedByItem[item.name] || 0) - (maps.subByItem[item.name] || 0) - (maps.dispensedByItem[item.name] || 0));
+        function remainingOf(item, maps, ph = current) {
+            return num(openingFor(item, ph) + (maps.addedByItem[item.name] || 0) - (maps.subByItem[item.name] || 0) - (maps.dispensedByItem[item.name] || 0));
         }
 
         const newestFirst = list => [...list].sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
         const editedNote = e => e.editedByName ? `<div class="text-[11px] text-amber-600">عدّله: ${esc(e.editedByName)}</div>` : '';
         const actionButtons = (kind, e) => canChange(e)
-            ? `<button type="button" data-edit="${kind}" data-id="${esc(e.id)}" class="text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg text-xs font-bold">تعديل</button>
+            ? `${e.pairId ? '' : `<button type="button" data-edit="${kind}" data-id="${esc(e.id)}" class="text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg text-xs font-bold">تعديل</button>`}
                <button type="button" data-remove="${kind}" data-id="${esc(e.id)}" class="text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg text-xs font-bold">حذف</button>`
             : '—';
 
@@ -671,11 +722,12 @@
                 const id = esc(item.id);
                 const buttons = (can('stock') ? `<button type="button" data-bal="add" data-id="${id}" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-xs">+ رصيد</button>
                     <button type="button" data-bal="sub" data-id="${id}" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-bold text-xs">- خصم</button>` : '') +
-                    (can('manageOld') ? ` <button type="button" data-remove="item" data-id="${id}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold text-xs">حذف</button>` : '');
+                    (can('transfer') ? ` <button type="button" data-transfer="${id}" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold text-xs">تحويل</button>` : '') +
+                    (me?.isAdmin ? ` <button type="button" data-remove="item" data-id="${id}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold text-xs">حذف</button>` : '');
                 return `<tr class="hover:bg-slate-50">
                     <td class="px-4 py-3 text-slate-400">${i + 1}</td>
                     <td class="px-4 py-3 font-bold">${esc(item.name)}</td>
-                    <td class="px-4 py-3 text-center">${num(item.openingBalance)}</td>
+                    <td class="px-4 py-3 text-center">${num(openingFor(item, current))}</td>
                     <td class="px-4 py-3 text-center text-emerald-600">${num(maps.addedByItem[item.name])}</td>
                     <td class="px-4 py-3 text-center text-amber-600">${num(maps.subByItem[item.name])}</td>
                     <td class="px-4 py-3 text-center text-blue-600">${num(maps.dispensedByItem[item.name])}</td>
@@ -716,13 +768,63 @@
                 range[l.itemName] = (range[l.itemName] || 0) + Number(l.qty || 0);
             }
             const rows = state.items.map(item => {
-                const available = num(Number(item.openingBalance || 0) + (maps.addedByItem[item.name] || 0) - (maps.subByItem[item.name] || 0));
+                const available = num(openingFor(item, current) + (maps.addedByItem[item.name] || 0) - (maps.subByItem[item.name] || 0));
                 const disp = num(range[item.name]);
                 return { name: item.name, available, disp, after: num(available - disp) };
             }).filter(r => !onlyActive || r.disp > 0);
             $('range-table-body').innerHTML = rows.length ? rows.map((r, i) => `
                 <tr><td class="px-4 py-2.5 text-slate-400">${i + 1}</td><td class="px-4 py-2.5 font-bold">${esc(r.name)}</td><td class="px-4 py-2.5 text-center">${r.available}</td><td class="px-4 py-2.5 text-center text-blue-600 font-bold">${r.disp}</td><td class="px-4 py-2.5 text-center font-bold ${r.after <= 0 ? 'text-rose-600' : 'text-emerald-700'}">${r.after}</td></tr>`).join('')
                 : '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">لا توجد أصناف متحركة في هذه الفترة.</td></tr>';
+        }
+
+        // quantity dispensed per item per day, within the selected period
+        function dailyData() {
+            const from = $('range-from').value, to = $('range-to').value;
+            const chosen = $('daily-item').value;
+            const map = new Map();
+            for (const l of state.dispenseLogs) {
+                if ((from && l.date < from) || (to && l.date > to) || (chosen && l.itemName !== chosen)) continue;
+                if (!map.has(l.itemName)) map.set(l.itemName, {});
+                const days = map.get(l.itemName);
+                days[l.date] = (days[l.date] || 0) + Number(l.qty || 0);
+            }
+            const order = new Map(state.items.map((item, i) => [item.name, i]));
+            return [...map].sort((a, b) => (order.get(a[0]) ?? 9999) - (order.get(b[0]) ?? 9999)).map(([name, days]) => ({
+                name,
+                days: Object.keys(days).sort().map(d => [d, num(days[d])]),
+                total: num(Object.values(days).reduce((a, b) => a + b, 0))
+            }));
+        }
+
+        function renderDailyReport() {
+            const select = $('daily-item'), chosen = select.value;
+            const names = [...new Set([...state.items.map(i => i.name), ...state.dispenseLogs.map(l => l.itemName)])];
+            select.innerHTML = '<option value="">كل الأصناف</option>' + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+            select.value = names.includes(chosen) ? chosen : '';
+            const groups = dailyData();
+            $('daily-body').innerHTML = groups.length ? groups.map(g => `
+                <tr class="bg-blue-50"><td class="px-4 py-2.5 font-bold">${esc(g.name)}</td><td class="px-4 py-2.5 text-center font-bold text-blue-800">الإجمالي: ${g.total}</td></tr>` +
+                g.days.map(([day, qty]) => `<tr><td class="px-8 py-2 text-slate-600">${esc(day)}</td><td class="px-4 py-2 text-center">${qty}</td></tr>`).join('')).join('')
+                : '<tr><td colspan="2" class="px-4 py-8 text-center text-slate-400">لا يوجد صرف في هذه الفترة.</td></tr>';
+        }
+
+        function renderSummary() {
+            if (!me || !me.isAdmin) return;
+            const mode = $('sum-mode').value, from = $('sum-from').value, to = $('sum-to').value;
+            $('sum-dates').classList.toggle('hidden', mode !== 'disp');
+            const keys = Object.keys(PHARMACIES);
+            const maps = Object.fromEntries(keys.map(k => [k, computeMaps(
+                allLogs.filter(l => pharmacyOf(l) === k && (mode !== 'disp' || ((!from || l.date >= from) && (!to || l.date <= to)))),
+                allTx.filter(t => pharmacyOf(t) === k))]));
+            const search = $('sum-search').value.trim().toLowerCase();
+            const rows = state.items.filter(i => !search || i.name.toLowerCase().includes(search)).map(i => {
+                const values = keys.map(k => mode === 'disp' ? num(maps[k].dispensedByItem[i.name]) : remainingOf(i, maps[k], k));
+                return [i.name, ...values, num(values.reduce((a, b) => a + b, 0))];
+            });
+            const head = ['الصنف', ...keys.map(k => PHARMACIES[k]), 'الإجمالي'];
+            $('sum-head').innerHTML = '<tr>' + head.map(h => `<th class="px-4 py-3 whitespace-nowrap">${esc(h)}</th>`).join('') + '</tr>';
+            $('sum-body').innerHTML = rows.map(r => '<tr>' + r.map((v, i) => `<td class="px-4 py-2.5 ${i ? 'text-center' : 'font-bold'}">${esc(v)}</td>`).join('') + '</tr>').join('');
+            return [head, ...rows];
         }
 
         function renderUsers() {
@@ -732,6 +834,7 @@
                     <p class="font-bold">${esc(u.name)} <span class="text-xs ${u.active ? 'text-emerald-600' : 'text-rose-600'}">${u.active ? 'مفعّل' : 'موقوف'}</span></p>
                     <p class="text-sm text-slate-600">اليوزر: <span dir="ltr">${esc(u.username)}</span></p>
                     <p class="text-sm text-slate-600">الباسورد: <span dir="ltr">${esc(passwords[u.id] ?? '—')}</span></p>
+                    <p class="text-sm text-sky-700">${esc((u.pharmacies || ['er']).map(k => PHARMACIES[k]).join('، '))}</p>
                     <p class="text-xs text-slate-500">${esc(Object.keys(PERMS).filter(k => u.perms?.[k]).map(k => PERMS[k]).join('، ') || 'صرف فقط')}</p>
                     <div class="flex gap-2 pt-2">
                         <button type="button" data-user-edit="${esc(u.id)}" class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">تعديل</button>
@@ -742,7 +845,7 @@
 
         function renderAll() {
             $('items-datalist').innerHTML = state.items.map(i => `<option value="${esc(i.name)}"></option>`).join('');
-            renderStats(); renderLogTable(); renderTxTable(); renderInventoryTable(); renderMonthlyReport(); renderRangeReport();
+            renderStats(); renderLogTable(); renderTxTable(); renderInventoryTable(); renderMonthlyReport(); renderRangeReport(); renderDailyReport(); renderSummary();
         }
 
         function showTab(name) {
@@ -760,12 +863,21 @@
             show(tab('monthly'), can('reports'));
             show(tab('range'), can('reports'));
             show(tab('users'), me.isAdmin);
+            show(tab('summary'), me.isAdmin);
             show($('open-add-item-modal'), can('addItem'));
             show($('import-label'), me.isAdmin);
-            const current = document.querySelector('.tab-panel:not(.hidden)');
-            if (current && tab(current.id.slice(4)).classList.contains('hidden')) showTab('daily');
+            const panel = document.querySelector('.tab-panel:not(.hidden)');
+            if (panel && tab(panel.id.slice(4)).classList.contains('hidden')) showTab('daily');
+            const mine = myPharmacies();
+            $('pharmacy-select').innerHTML = mine.map(k => `<option value="${k}">صيدلية ${PHARMACIES[k]}</option>`).join('');
+            $('pharmacy-select').disabled = mine.length < 2;
+            const moved = !mine.includes(current);
+            if (moved) current = mine[0];
+            $('pharmacy-select').value = current;
+            setTitle();
+            if (moved && dataStarted) switchPharmacy(current);
             $('who').textContent = me.name;
-            renderAll();
+            refreshView();
         }
 
         const fromSnap = snap => snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -774,21 +886,62 @@
             setSyncStatus('err', 'تعذر المزامنة');
         }));
 
+        function setTitle() {
+            document.title = $('page-title').textContent = 'سجل صرف صيدلية ' + PHARMACIES[current];
+        }
+
+        function refreshView() {
+            state.dispenseLogs = allLogs.filter(l => pharmacyOf(l) === current);
+            state.balanceTx = allTx.filter(t => pharmacyOf(t) === current);
+            renderAll();
+        }
+
+        function listenRecords() {
+            dataListeners.forEach(u => u());
+            const source = name => me.isAdmin ? colRef(name) : query(colRef(name), where('pharmacy', '==', current));
+            const sub = (name, set) => onSnapshot(source(name), snap => { set(fromSnap(snap)); refreshView(); }, err => {
+                console.error(err);
+                setSyncStatus('err', 'تعذر المزامنة');
+            });
+            dataListeners = [sub('dispenseLogs', v => allLogs = v), sub('balanceTransactions', v => allTx = v)];
+        }
+
+        function switchPharmacy(ph) {
+            current = ph;
+            setTitle();
+            if (!me.isAdmin) { allLogs = []; allTx = []; listenRecords(); }
+            refreshView();
+        }
+
+        // records saved before pharmacies existed all belong to ER
+        async function tagOldRecords() {
+            for (const name of ['dispenseLogs', 'balanceTransactions']) {
+                const old = (await getDocs(colRef(name))).docs.filter(d => !d.data().pharmacy);
+                for (let i = 0; i < old.length; i += 400) {
+                    const batch = writeBatch(db);
+                    old.slice(i, i + 400).forEach(d => batch.set(doc(colRef(name), d.id), { pharmacy: 'er' }, { merge: true }));
+                    await batch.commit();
+                }
+            }
+        }
+
         async function startData() {
             if (dataStarted) return;
             dataStarted = true;
-            if (me.isAdmin && (await getDocs(colRef('items'))).empty) {
-                const batch = writeBatch(db);
-                DEFAULT_ITEMS.forEach((name, i) => batch.set(doc(colRef('items')), { name, openingBalance: 0, order: i + 1, createdAt: new Date().toISOString() }));
-                await batch.commit();
+            if (me.isAdmin) {
+                if ((await getDocs(colRef('items'))).empty) {
+                    const batch = writeBatch(db);
+                    DEFAULT_ITEMS.forEach((name, i) => batch.set(doc(colRef('items')), { name, openingBalance: 0, order: i + 1, createdAt: new Date().toISOString() }));
+                    await batch.commit();
+                }
+                await tagOldRecords();
             }
             listen(colRef('items'), snap => {
                 state.items = fromSnap(snap).sort((a, b) => (a.order || 9999) - (b.order || 9999) || (a.name || '').localeCompare(b.name || '', 'ar'));
                 renderAll();
                 setSyncStatus('ok', '✓ محفوظ تلقائياً');
             });
-            listen(colRef('dispenseLogs'), snap => { state.dispenseLogs = fromSnap(snap); renderAll(); });
-            listen(colRef('balanceTransactions'), snap => { state.balanceTx = fromSnap(snap); renderAll(); });
+            listenRecords();
             if (me.isAdmin) {
                 listen(userCol(), snap => { users = fromSnap(snap); renderUsers(); });
                 listen(secretCol(), snap => { passwords = Object.fromEntries(snap.docs.map(d => [d.id, d.data().password])); renderUsers(); });
@@ -797,7 +950,7 @@
 
         async function logout(message) {
             if (message) sessionStorage.setItem('loginMessage', message);
-            unsubscribers.forEach(u => u());
+            [...unsubscribers, ...dataListeners].forEach(u => u());
             await signOut(auth);
             location.reload();
         }
@@ -815,7 +968,7 @@
         const userError = message => Object.assign(new Error(message), { userMessage: message });
 
         async function saveUser(id, data, password) {
-            const profile = { name: data.name, username: data.username, active: data.active, perms: data.perms };
+            const profile = { name: data.name, username: data.username, active: data.active, perms: data.perms, pharmacies: data.pharmacies };
             if (!id) {
                 await withUserAccount(async sec => {
                     let cred;
@@ -869,6 +1022,7 @@
             $('um-password').value = u ? (passwords[id] || '') : '';
             $('um-active').checked = u ? u.active : true;
             document.querySelectorAll('.um-perm').forEach(c => c.checked = !!u?.perms?.[c.value]);
+            document.querySelectorAll('.um-pharmacy').forEach(c => c.checked = u ? (u.pharmacies || ['er']).includes(c.value) : c.value === current);
             openModal('user-modal');
         }
 
@@ -878,7 +1032,7 @@
         function handleClick(e) {
             const btn = e.target.closest('button');
             if (!btn) return;
-            const { id, edit, remove, bal, userEdit, userDelete } = btn.dataset;
+            const { id, edit, remove, bal, transfer, userEdit, userDelete } = btn.dataset;
             if (edit) {
                 const entry = listOf(edit).find(x => x.id === id);
                 if (!entry) return;
@@ -891,7 +1045,22 @@
             } else if (remove) {
                 const entry = listOf(remove).find(x => x.id === id);
                 if (!entry) return;
-                showConfirm('تأكيد الحذف', `حذف "${entry.itemName || entry.name}"؟`, () => run(() => deleteDoc(doc(colRef(COLLECTIONS[remove]), id)), 'تم الحذف'));
+                const extra = entry.pairId ? ' سيلغى التحويل من الصيدليتين.' : remove === 'item' ? ' سيحذف من كل الصيدليات.' : '';
+                showConfirm('تأكيد الحذف', `حذف "${entry.itemName || entry.name}"؟${extra}`, () => run(() => {
+                    const batch = writeBatch(db);
+                    batch.delete(doc(colRef(COLLECTIONS[remove]), id));
+                    if (entry.pairId) batch.delete(doc(colRef('balanceTransactions'), entry.pairId));
+                    return batch.commit();
+                }, 'تم الحذف'));
+            } else if (transfer) {
+                const item = state.items.find(x => x.id === transfer);
+                if (!item) return;
+                $('tr-item-id').value = transfer;
+                $('tr-label').textContent = item.name;
+                $('tr-remaining').textContent = remainingOf(item, computeMaps());
+                $('tr-to').innerHTML = Object.keys(PHARMACIES).filter(k => k !== current).map(k => `<option value="${k}">${PHARMACIES[k]}</option>`).join('');
+                $('tr-qty').value = $('tr-note').value = '';
+                openModal('transfer-modal');
             } else if (bal) {
                 const item = state.items.find(x => x.id === id);
                 if (!item) return;
@@ -924,12 +1093,12 @@
             if (/^[=+\-@]/.test(s)) s = "'" + s;
             return `"${s.replace(/"/g, '""')}"`;
         };
-        const downloadCsv = (rows, name) => downloadFile('\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\n'), `${name}_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
+        const downloadCsv = (rows, name) => downloadFile('\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\n'), `${name}_${PHARMACIES[current]}_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
 
         async function restoreBackup(parsed) {
             const writes = [];
             const revive = r => {
-                const copy = { ...r };
+                const copy = { ...r, pharmacy: pharmacyOf(r) };
                 delete copy.id;
                 if (r.createdTs && r.createdTs.seconds !== undefined) copy.createdTs = new Timestamp(r.createdTs.seconds, r.createdTs.nanoseconds || 0);
                 return copy;
@@ -937,7 +1106,7 @@
             const ref = (name, id) => id ? doc(colRef(name), id) : doc(colRef(name));
             for (const item of parsed.items || []) {
                 const existing = state.items.find(i => i.name === item.name);
-                writes.push([ref('items', existing ? existing.id : item.id), { name: item.name, openingBalance: Number(item.openingBalance || 0), order: item.order || 999 }]);
+                writes.push([ref('items', existing ? existing.id : item.id), { name: item.name, openingBalance: Number(item.openingBalance || 0), openings: item.openings || {}, order: item.order || 999 }]);
             }
             for (const l of parsed.dispenseLogs || []) writes.push([ref('dispenseLogs', l.id), revive(l)]);
             for (const t of parsed.balanceTx || []) writes.push([ref('balanceTransactions', t.id), revive(t)]);
@@ -951,7 +1120,7 @@
         function initEvents() {
             document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
             document.addEventListener('click', handleClick);
-            document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', () => ['balance-modal', 'add-item-modal', 'edit-modal', 'user-modal'].forEach(closeModal)));
+            document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', () => ['balance-modal', 'add-item-modal', 'edit-modal', 'user-modal', 'transfer-modal'].forEach(closeModal)));
             $('confirm-cancel').addEventListener('click', () => { closeModal('confirm-modal'); confirmCallback = null; });
             $('confirm-ok').addEventListener('click', () => { closeModal('confirm-modal'); const fn = confirmCallback; confirmCallback = null; if (fn) fn(); });
             $('logout-btn').addEventListener('click', () => logout());
@@ -978,7 +1147,7 @@
                 const exists = state.items.some(i => i.name === itemName);
                 if (!exists && !can('addItem')) return showToast('الصنف غير موجود، وليس لديك صلاحية إضافة صنف', 'error');
                 const ok = await run(async () => {
-                    if (!exists) await addDoc(colRef('items'), { name: itemName, openingBalance: 0, order: state.items.length + 1, createdAt: new Date().toISOString() });
+                    if (!exists) await addDoc(colRef('items'), { name: itemName, openingBalance: 0, openings: {}, order: state.items.length + 1, createdAt: new Date().toISOString() });
                     await addDoc(colRef('dispenseLogs'), { date, itemName, qty, note, ...stamp() });
                 }, `تم تسجيل صرف (${qty}) من "${itemName}"`);
                 if (ok) { $('disp-item').value = $('disp-qty').value = $('disp-note').value = ''; $('disp-item').focus(); }
@@ -994,6 +1163,31 @@
                 }), 'تم حفظ حركة الرصيد');
                 if (ok) closeModal('balance-modal');
             });
+
+            $('transfer-form').addEventListener('submit', async e => {
+                e.preventDefault();
+                const item = state.items.find(x => x.id === $('tr-item-id').value);
+                const qty = Number($('tr-qty').value), to = $('tr-to').value, note = $('tr-note').value.trim();
+                if (!item || !(qty > 0) || !to) return;
+                if (qty > remainingOf(item, computeMaps())) return showToast('الكمية أكبر من الرصيد المتاح', 'error');
+                const out = doc(colRef('balanceTransactions')), into = doc(colRef('balanceTransactions'));
+                const base = { itemId: item.id, itemName: item.name, qty, date: getTodayStr(), ...stamp() };
+                const extra = note ? ' - ' + note : '';
+                $('tr-submit').disabled = true;
+                const ok = await run(() => {
+                    const batch = writeBatch(db);
+                    batch.set(out, { ...base, type: 'sub', pairId: into.id, reason: `تحويل إلى ${PHARMACIES[to]}${extra}` });
+                    batch.set(into, { ...base, type: 'add', pharmacy: to, pairId: out.id, reason: `تحويل من ${PHARMACIES[current]}${extra}` });
+                    return batch.commit();
+                }, `تم التحويل إلى صيدلية ${PHARMACIES[to]}`);
+                $('tr-submit').disabled = false;
+                if (ok) closeModal('transfer-modal');
+            });
+
+            $('pharmacy-select').addEventListener('change', e => switchPharmacy(e.target.value));
+            ['sum-mode', 'sum-from', 'sum-to'].forEach(i => $(i).addEventListener('change', renderSummary));
+            $('sum-search').addEventListener('input', renderSummary);
+            $('sum-export').addEventListener('click', () => downloadCsv(renderSummary(), 'التقرير_المجمع'));
 
             $('edit-form').addEventListener('submit', async e => {
                 e.preventDefault();
@@ -1015,7 +1209,7 @@
                 const name = $('new-item-name').value.trim();
                 if (!name) return;
                 if (state.items.some(i => i.name === name)) return showToast('هذا الصنف موجود بالفعل', 'error');
-                const ok = await run(() => addDoc(colRef('items'), { name, openingBalance: Number($('new-item-opening').value || 0), order: state.items.length + 1, createdAt: new Date().toISOString() }), `تمت إضافة "${name}"`);
+                const ok = await run(() => addDoc(colRef('items'), { name, openingBalance: current === 'er' ? Number($('new-item-opening').value || 0) : 0, openings: { [current]: Number($('new-item-opening').value || 0) }, order: state.items.length + 1, createdAt: new Date().toISOString() }), `تمت إضافة "${name}"`);
                 if (ok) closeModal('add-item-modal');
             });
 
@@ -1029,8 +1223,10 @@
                 if (!name || !/^[a-z0-9._-]{3,30}$/.test(username)) return showToast('اسم المستخدم: حروف إنجليزية وأرقام، من 3 إلى 30', 'error');
                 if (password.length < 6) return showToast('كلمة السر 6 خانات على الأقل', 'error');
                 const perms = Object.fromEntries([...document.querySelectorAll('.um-perm')].map(c => [c.value, c.checked]));
+                const pharmacies = [...document.querySelectorAll('.um-pharmacy:checked')].map(c => c.value);
+                if (!pharmacies.length) return showToast('اختر صيدلية واحدة على الأقل', 'error');
                 $('um-submit').disabled = true;
-                const ok = await run(() => saveUser(id, { name, username, active: $('um-active').checked, perms }, password), 'تم حفظ المستخدم');
+                const ok = await run(() => saveUser(id, { name, username, active: $('um-active').checked, perms, pharmacies }, password), 'تم حفظ المستخدم');
                 $('um-submit').disabled = false;
                 if (ok) closeModal('user-modal');
             });
@@ -1042,16 +1238,19 @@
             $('inv-status-filter').addEventListener('change', renderInventoryTable);
             ['monthly-picker', 'monthly-only-active'].forEach(i => $(i).addEventListener('change', renderMonthlyReport));
             $('monthly-search').addEventListener('input', renderMonthlyReport);
-            ['range-from', 'range-to', 'range-only-active'].forEach(i => $(i).addEventListener('change', renderRangeReport));
+            ['range-from', 'range-to', 'range-only-active'].forEach(i => $(i).addEventListener('change', () => { renderRangeReport(); renderDailyReport(); }));
+            $('daily-item').addEventListener('change', renderDailyReport);
+            $('daily-export').addEventListener('click', () => downloadCsv([['اسم الصنف', 'التاريخ', 'الكمية المنصرفة'],
+                ...dailyData().flatMap(g => g.days.map(([day, qty]) => [g.name, day, qty]))], 'الصرف_اليومي'));
 
             $('export-log-csv').addEventListener('click', () => downloadCsv([['التاريخ', 'اسم الصنف', 'الكمية', 'ملاحظة', 'الدكتور', 'عدّله'],
                 ...state.dispenseLogs.map(l => [l.date, l.itemName, l.qty, l.note, l.byName, l.editedByName])], 'سجل_الصرف'));
             $('export-inv-csv').addEventListener('click', () => {
                 const m = computeMaps();
                 downloadCsv([['اسم الصنف', 'الافتتاحي', 'المضاف', 'المخصوم', 'المنصرف', 'المتبقي'],
-                    ...state.items.map(i => [i.name, num(i.openingBalance), num(m.addedByItem[i.name]), num(m.subByItem[i.name]), num(m.dispensedByItem[i.name]), remainingOf(i, m)])], 'الأرصدة');
+                    ...state.items.map(i => [i.name, num(openingFor(i, current)), num(m.addedByItem[i.name]), num(m.subByItem[i.name]), num(m.dispensedByItem[i.name]), remainingOf(i, m)])], 'الأرصدة');
             });
-            $('export-json').addEventListener('click', () => downloadFile(JSON.stringify(state, null, 2), `نسخة_احتياطية_${getTodayStr()}.json`, 'application/json'));
+            $('export-json').addEventListener('click', () => downloadFile(JSON.stringify(me.isAdmin ? { items: state.items, dispenseLogs: allLogs, balanceTx: allTx } : state, null, 2), `نسخة_احتياطية_${getTodayStr()}.json`, 'application/json'));
             $('import-json').addEventListener('change', async e => {
                 const file = e.target.files[0];
                 e.target.value = '';
@@ -1061,9 +1260,9 @@
         }
 
         function bootstrap() {
-            $('disp-date').value = $('range-to').value = getTodayStr();
+            $('disp-date').value = $('range-to').value = $('sum-to').value = getTodayStr();
             $('monthly-picker').value = getCurrentMonthStr();
-            $('range-from').value = getCurrentMonthStr() + '-01';
+            $('range-from').value = $('sum-from').value = getCurrentMonthStr() + '-01';
             initEvents();
             openModal('login-overlay');
             $('login-error').textContent = sessionStorage.getItem('loginMessage') || '';
@@ -1079,11 +1278,11 @@
                     try { await startData(); }
                     catch (e) { console.error(e); setSyncStatus('err', 'تعذر الاتصال بقاعدة البيانات'); }
                 };
-                if (user.email === ADMIN_EMAIL) return enter({ uid: user.uid, name: 'مايكل', isAdmin: true, perms: {} });
+                if (user.email === ADMIN_EMAIL) return enter({ uid: user.uid, name: 'مايكل', isAdmin: true, perms: {}, pharmacies: [] });
                 unsubscribers.push(onSnapshot(doc(userCol(), user.uid), snap => {
                     const p = snap.data();
                     if (!p || !p.active) return logout('هذا الحساب موقوف أو محذوف');
-                    enter({ uid: user.uid, name: p.name, isAdmin: false, perms: p.perms || {} });
+                    enter({ uid: user.uid, name: p.name, isAdmin: false, perms: p.perms || {}, pharmacies: p.pharmacies?.length ? p.pharmacies : ['er'] });
                 }, err => { console.error(err); logout('تعذر قراءة صلاحيات الحساب'); }));
             });
         }
