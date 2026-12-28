@@ -41,6 +41,12 @@
             background: #94a3b8;
         }
     </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1d4ed8">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-title" content="مستشفي الجلاء التعليمي">
+    <style>#print-area{display:none}@media print{body>:not(#print-area){display:none!important}#print-area{display:block;color:#000}#print-area table{width:100%;border-collapse:collapse;font-size:12px}#print-area th,#print-area td{border:1px solid #000;padding:3px 6px;text-align:center}}</style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
@@ -100,6 +106,7 @@
                 </button>
                 <button data-tab="users" class="tab-btn hidden px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-sky-100/80">المستخدمين</button>
                 <button data-tab="summary" class="tab-btn hidden px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-sky-100/80">التقرير المجمع</button>
+<button data-tab="audit" class="tab-btn hidden px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-sky-100/80">سجل التعديلات</button>
             </div>
         </nav>
     </header>
@@ -174,6 +181,8 @@
                         </button>
                     </div>
                 </form>
+<div class="mt-3 flex gap-2"><button type="button" id="cart-add" class="px-4 py-2 rounded-xl bg-slate-100 text-sm font-bold">+ أضف للقايمة</button><button type="button" id="cart-save" class="hidden px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold"></button></div>
+<ul id="cart-list" class="mt-2 text-sm divide-y"></ul>
             </div>
 
             <!-- Dispensing Log Table -->
@@ -216,12 +225,13 @@
                     <input type="text" id="inv-search" placeholder="ابحث في قائمة الأصناف..." class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                     <select id="inv-status-filter" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
                         <option value="all">جميع الحالات</option>
-                        <option value="in">متوفر (&gt; 5)</option>
-                        <option value="low">منخفض (1 - 5)</option>
+                        <option value="in">متوفر</option>
+                        <option value="low">ناقص (وصل الحد الأدنى)</option>
                         <option value="zero">نفد / سالب (&le; 0)</option>
                     </select>
                 </div>
-                <button id="open-add-item-modal" type="button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2 whitespace-nowrap">
+                <button type="button" id="print-short" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">طباعة النواقص</button>
+<button id="open-add-item-modal" type="button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2 whitespace-nowrap">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                     إضافة صنف جديد
                 </button>
@@ -238,7 +248,7 @@
                                 <th class="px-4 py-3 whitespace-nowrap text-center">المضاف (+)</th>
                                 <th class="px-4 py-3 whitespace-nowrap text-center">المخصوم (-)</th>
                                 <th class="px-4 py-3 whitespace-nowrap text-center">المنصرف</th>
-                                <th class="px-4 py-3 whitespace-nowrap text-center">الرصيد المتبقي</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">الرصيد المتبقي</th><th class="px-4 py-3 text-center">الحد الأدنى</th>
                                 <th class="px-4 py-3 whitespace-nowrap text-center">إدارة الرصيد</th>
                             </tr>
                         </thead>
@@ -257,6 +267,7 @@
 
         <!-- TAB 3: MONTHLY REPORT -->
         <section id="tab-monthly" class="tab-panel hidden space-y-6">
+<button type="button" id="print-month" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">طباعة دفتر العهدة</button>
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                 <div class="flex flex-col sm:flex-row sm:items-end gap-4">
                     <div>
@@ -359,9 +370,8 @@
                             <tr>
                                 <th class="px-4 py-3 whitespace-nowrap">#</th>
                                 <th class="px-4 py-3 whitespace-nowrap">اسم الصنف</th>
-                                <th class="px-4 py-3 whitespace-nowrap text-center">إجمالي الرصيد المتاح</th>
-                                <th class="px-4 py-3 whitespace-nowrap text-center">المنصرف بين التاريخين</th>
-                                <th class="px-4 py-3 whitespace-nowrap text-center">الرصيد بعد المنصرف</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">المنصرف في الفترة</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">الرصيد الفعلي الحالي</th>
                             </tr>
                         </thead>
                         <tbody id="range-table-body" class="divide-y divide-slate-100"></tbody>
@@ -383,7 +393,8 @@
             </div>
             <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto custom-scroll"><table class="w-full text-sm text-right"><thead id="sum-head" class="bg-slate-50"></thead><tbody id="sum-body" class="divide-y divide-slate-100"></tbody></table></div>
         </section>
-    </main>
+    <section id="tab-audit" class="tab-panel hidden"><div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-sm text-right"><thead><tr><th class="p-3">الوقت</th><th>مين</th><th>العملية</th><th>الصيدلية</th><th>الصنف</th><th>التفاصيل</th></tr></thead><tbody id="audit-body"></tbody></table></div></section>
+</main>
 
     <!-- MODAL: Adjust Balance (+ Add / - Subtract Transaction) -->
     <div id="balance-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
@@ -483,6 +494,7 @@
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="manageOld">تعديل وحذف أي حركة قديمة</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="transfer">التحويل بين الصيدليات</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="reports">التقارير وتصدير البيانات</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="audit">عرض سجل الحذف والتعديل</label>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-100 text-sm font-semibold">إلغاء</button>
                 <button type="submit" id="um-submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">حفظ</button>
@@ -523,7 +535,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updatePassword, deleteUser, setPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, onSnapshot, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, onSnapshot, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const DEFAULT_ITEMS = [
             "سنتو", "رومالكس", "زينول", "بريمبران", "فلادازول", "بيرفلجان", "ديكسا", "ضد", "سوليو", "سلفات",
@@ -556,7 +568,8 @@
             stock: 'إضافة وخصم رصيد',
             addItem: 'إضافة صنف جديد',
             manageOld: 'تعديل وحذف أي حركة قديمة',
-            reports: 'التقارير وتصدير البيانات'
+            reports: 'التقارير وتصدير البيانات',
+            audit: 'عرض سجل الحذف والتعديل'
         };
 
         const app = initializeApp(firebaseConfig);
@@ -787,6 +800,92 @@
                <button type="button" data-remove="${kind}" data-id="${esc(e.id)}" class="text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg text-xs font-bold">حذف</button>`
             : '—';
 
+        const minFor = (item, ph = current) => Number(item.mins?.[ph] ?? 5);
+
+        const auditSet = (batch, action, kind, e, after = null) => batch.set(doc(colRef('auditLogs')), {
+            action, kind, pharmacy: kind === 'item' ? '' : pharmacyOf(e), itemName: e.itemName || e.name || '', date: e.date || '',
+            before: kind === 'item' ? null : { qty: e.qty, note: (kind === 'log' ? e.note : e.reason) || '', by: e.byName || '' },
+            after, byUid: me.uid, byName: me.name, at: serverTimestamp()
+        });
+
+        async function loadAudit() {
+            if (!can('audit')) return;
+            const ph = current;
+            try {
+                const q = me.isAdmin ? query(colRef('auditLogs'), orderBy('at', 'desc'), limit(200)) : query(colRef('auditLogs'), where('pharmacy', '==', ph));
+                const rows = fromSnap(await getDocs(q)).sort((a, b) => (b.at?.seconds || 0) - (a.at?.seconds || 0)).slice(0, 200);
+                if (ph !== current) return;
+                $('audit-body').innerHTML = rows.map(a => `<tr class="border-t"><td class="p-3 whitespace-nowrap">${esc(a.at?.toDate().toLocaleString('ar-EG'))}</td><td>${esc(a.byName)}</td><td>${a.action === 'delete' ? 'حذف' : 'تعديل'}</td><td>${esc(PHARMACIES[a.pharmacy] || 'كل الصيدليات')}</td><td>${esc(a.itemName)} ${esc(a.date)}</td><td>${a.before ? `الكمية ${esc(a.before.qty)}${a.after ? ' ← ' + esc(a.after.qty) : ''}، ملاحظة: ${esc(a.before.note || '—')}${a.after ? ' ← ' + esc(a.after.note || '—') : ''}، سجلها: ${esc(a.before.by)}` : 'حذف صنف'}</td></tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center">لا يوجد سجل.</td></tr>';
+            } catch (e) { console.error(e); showToast('تعذر تحميل السجل', 'error'); }
+        }
+
+        let cart = [];
+        function renderCart() {
+            $('cart-list').innerHTML = cart.map((c, i) => `<li class="py-1 flex justify-between"><span>${esc(c.itemName)} × ${c.qty} ${esc(c.note)}</span><button type="button" data-cart="${i}" class="text-rose-600 font-bold">شيل</button></li>`).join('');
+            $('cart-save').textContent = `حفظ القايمة (${cart.length})`;
+            $('cart-save').classList.toggle('hidden', !cart.length);
+        }
+        const clearEntry = () => { $('disp-item').value = $('disp-qty').value = $('disp-note').value = ''; $('disp-item').focus(); };
+        function readEntry() {
+            const itemName = $('disp-item').value.trim(), qty = Number($('disp-qty').value), note = $('disp-note').value.trim();
+            if (!itemName || !(qty > 0)) return showToast('أدخل اسم الصنف وكمية صحيحة', 'error');
+            if (!state.items.some(i => i.name === itemName)) return showToast('اختار الصنف من القايمة', 'error');
+            return { itemName, qty, note };
+        }
+        let saving = false;
+        async function saveDispense() {
+            if (saving) return;
+            const list = [...cart];
+            if (!list.length || $('disp-item').value.trim() || $('disp-qty').value) {
+                const entry = readEntry();
+                if (!entry) return;
+                list.push(entry);
+            }
+            const date = $('disp-date').value || getTodayStr();
+            saving = true;
+            const ok = await run(async () => {
+                const batch = writeBatch(db);
+                for (const l of list) batch.set(doc(colRef('dispenseLogs')), { date, ...l, ...stamp() });
+                await batch.commit();
+                if (me.isAdmin) await recalcMonths([date.slice(0, 7)]);
+            }, list.length > 1 ? `تم تسجيل ${list.length} أصناف` : `تم تسجيل صرف (${list[0].qty}) من "${list[0].itemName}"`);
+            saving = false;
+            if (ok) { cart = []; renderCart(); clearEntry(); }
+        }
+
+        function printSheet(title, head, rows, signs = []) {
+            const tr = (r, t) => `<tr>${r.map(v => `<${t}>${esc(v)}</${t}>`).join('')}</tr>`;
+            $('print-area').innerHTML = `<div style="text-align:center;font-weight:700"><div style="font-size:18px">مستشفي الجلاء التعليمي</div><div>صيدلية ${PHARMACIES[current]}</div><div>${esc(title)}</div></div><table><thead>${tr(head, 'th')}</thead><tbody>${rows.map(r => tr(r, 'td')).join('')}</tbody></table><div style="display:flex;justify-content:space-between;margin-top:40px">${signs.map(s => `<div>${s}<br><br>....................</div>`).join('')}</div>`;
+            window.print();
+        }
+
+        async function printLedger() {
+            const month = $('monthly-picker').value || getCurrentMonthStr();
+            const prior = {}, now = {};
+            const put = (m, name, key, v) => {
+                const map = m < month ? prior : m === month ? now : null;
+                if (!map) return;
+                map[name] ||= { add: 0, sub: 0, disp: 0 };
+                map[name][key] += Number(v || 0);
+            };
+            closings.filter(c => c.pharmacy === current && isClosed(c.month)).forEach(c => c.rows.forEach(r => ['add', 'sub', 'disp'].forEach(k => put(c.month, r.name, k, r[k]))));
+            state.dispenseLogs.forEach(l => put(l.date.slice(0, 7), l.itemName, 'disp', l.qty));
+            state.balanceTx.forEach(t => put(t.date.slice(0, 7), t.itemName, t.type === 'add' ? 'add' : 'sub', t.qty));
+            const zero = { add: 0, sub: 0, disp: 0 };
+            const rows = state.items.map(i => {
+                const p = prior[i.name] || zero, n = now[i.name] || zero;
+                const start = num(openingFor(i, current) + p.add - p.sub - p.disp);
+                return [i.name, start, num(n.add), num(n.sub), num(n.disp), num(start + n.add - n.sub - n.disp), ''];
+            }).filter(r => r.slice(1, 6).some(v => v !== 0)).map((r, i) => [i + 1, ...r]);
+            printSheet('دفتر العهدة عن شهر ' + month, ['م', 'الصنف', 'رصيد أول الشهر', 'الوارد', 'المخصوم', 'المنصرف', 'رصيد آخر الشهر', 'ملاحظات'], rows, ['أمين العهدة', 'رئيس الصيدلية', 'مدير المستشفى']);
+        }
+
+        function printShortage() {
+            const maps = computeMaps();
+            const rows = state.items.filter(i => remainingOf(i, maps) <= minFor(i)).map((i, n) => [n + 1, i.name, remainingOf(i, maps), minFor(i), '']);
+            printSheet('قايمة النواقص ' + getTodayStr(), ['م', 'الصنف', 'المتبقي', 'الحد الأدنى', 'الكمية المطلوبة'], rows, ['الصيدلي', 'أمين المخزن']);
+        }
+
         function renderStats() {
             const today = getTodayStr();
             $('stat-today-count').textContent = state.dispenseLogs.filter(l => l.date === today).length;
@@ -833,14 +932,14 @@
             const rows = state.items.filter(item => {
                 const rem = remainingOf(item, maps);
                 if (search && !item.name.toLowerCase().includes(search)) return false;
-                if (filter === 'in') return rem > 5;
-                if (filter === 'low') return rem > 0 && rem <= 5;
+                if (filter === 'in') return rem > minFor(item);
+                if (filter === 'low') return rem > 0 && rem <= minFor(item);
                 if (filter === 'zero') return rem <= 0;
                 return true;
             });
             $('inv-table-body').innerHTML = rows.map((item, i) => {
                 const rem = remainingOf(item, maps);
-                const badge = rem <= 0 ? 'bg-rose-50 text-rose-700' : rem <= 5 ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700';
+                const badge = rem <= 0 ? 'bg-rose-50 text-rose-700' : rem <= minFor(item) ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700';
                 const id = esc(item.id);
                 const buttons = (can('stock') ? `<button type="button" data-bal="add" data-id="${id}" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-xs">+ رصيد</button>
                     <button type="button" data-bal="sub" data-id="${id}" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-bold text-xs">- خصم</button>` : '') +
@@ -854,6 +953,7 @@
                     <td class="px-4 py-3 text-center text-amber-600">${num(maps.subByItem[item.name])}</td>
                     <td class="px-4 py-3 text-center text-blue-600">${num(maps.dispensedByItem[item.name])}</td>
                     <td class="px-4 py-3 text-center"><span class="font-bold px-3 py-0.5 rounded-full ${badge}">${rem}</span></td>
+                    <td class="px-4 py-3 text-center">${me?.isAdmin ? `<input type="number" min="0" step="any" data-min="${id}" value="${minFor(item)}" class="w-16 rounded-lg border text-center">` : minFor(item)}</td>
                     <td class="px-4 py-3 text-center whitespace-nowrap">${buttons || '—'}</td>
                 </tr>`;
             }).join('');
@@ -890,13 +990,12 @@
                 range[l.itemName] = (range[l.itemName] || 0) + Number(l.qty || 0);
             }
             const rows = state.items.map(item => {
-                const available = num(openingFor(item, current) + (maps.addedByItem[item.name] || 0) - (maps.subByItem[item.name] || 0));
                 const disp = num(range[item.name]);
-                return { name: item.name, available, disp, after: num(available - disp) };
+                return { name: item.name, disp, current: remainingOf(item, maps) };
             }).filter(r => !onlyActive || r.disp > 0);
             $('range-table-body').innerHTML = rows.length ? rows.map((r, i) => `
-                <tr><td class="px-4 py-2.5 text-slate-400">${i + 1}</td><td class="px-4 py-2.5 font-bold">${esc(r.name)}</td><td class="px-4 py-2.5 text-center">${r.available}</td><td class="px-4 py-2.5 text-center text-blue-600 font-bold">${r.disp}</td><td class="px-4 py-2.5 text-center font-bold ${r.after <= 0 ? 'text-rose-600' : 'text-emerald-700'}">${r.after}</td></tr>`).join('')
-                : '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">لا توجد أصناف متحركة في هذه الفترة.</td></tr>';
+                <tr><td class="px-4 py-2.5 text-slate-400">${i + 1}</td><td class="px-4 py-2.5 font-bold">${esc(r.name)}</td><td class="px-4 py-2.5 text-center text-blue-600 font-bold">${r.disp}</td><td class="px-4 py-2.5 text-center font-bold ${r.current <= 0 ? 'text-rose-600' : 'text-emerald-700'}">${r.current}</td></tr>`).join('')
+                : '<tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">لا توجد أصناف متحركة في هذه الفترة.</td></tr>';
         }
 
         // quantity dispensed per item per day, within the selected period
@@ -986,6 +1085,7 @@
             show(tab('range'), can('reports'));
             show(tab('users'), me.isAdmin);
             show(tab('summary'), me.isAdmin);
+            show(tab('audit'), can('audit'));
             show($('open-add-item-modal'), can('addItem'));
             show($('import-label'), me.isAdmin);
             const panel = document.querySelector('.tab-panel:not(.hidden)');
@@ -1033,6 +1133,8 @@
 
         function switchPharmacy(ph) {
             current = ph;
+            cart = []; renderCart(); $('audit-body').innerHTML = '';
+            if (!$('tab-audit').classList.contains('hidden')) loadAudit();
             setTitle();
             if (!me.isAdmin) { allLogs = []; allTx = []; closings = []; listenRecords(); }
             refreshView();
@@ -1206,6 +1308,7 @@
                 showConfirm('تأكيد الحذف', `حذف "${entry.itemName || entry.name}"؟${extra}`, () => run(() => {
                     const batch = writeBatch(db);
                     batch.delete(doc(colRef(COLLECTIONS[remove]), id));
+                    auditSet(batch, 'delete', remove, entry);
                     if (entry.pairId) batch.delete(doc(colRef('balanceTransactions'), entry.pairId));
                     return batch.commit().then(() => entry.date && me.isAdmin ? recalcMonths([entry.date.slice(0, 7)]) : null);
                 }, 'تم الحذف'));
@@ -1263,7 +1366,7 @@
             const ref = (name, id) => id ? doc(colRef(name), id) : doc(colRef(name));
             for (const item of parsed.items || []) {
                 const existing = state.items.find(i => i.name === item.name);
-                writes.push([ref('items', existing ? existing.id : item.id), { name: item.name, openingBalance: Number(item.openingBalance || 0), openings: item.openings || {}, order: item.order || 999 }]);
+                writes.push([ref('items', existing ? existing.id : item.id), { name: item.name, openingBalance: Number(item.openingBalance || 0), openings: item.openings || {}, ...(item.mins && { mins: item.mins }), order: item.order || 999 }]);
             }
             for (const l of parsed.dispenseLogs || []) writes.push([ref('dispenseLogs', l.id), revive(l)]);
             for (const t of parsed.balanceTx || []) writes.push([ref('balanceTransactions', t.id), revive(t)]);
@@ -1294,21 +1397,22 @@
                 }
             });
 
-            $('dispense-form').addEventListener('submit', async e => {
-                e.preventDefault();
-                const date = $('disp-date').value || getTodayStr();
-                const itemName = $('disp-item').value.trim();
-                const qty = Number($('disp-qty').value);
-                const note = $('disp-note').value.trim();
-                if (!itemName || !(qty > 0)) return showToast('أدخل اسم الصنف وكمية صحيحة', 'error');
-                const exists = state.items.some(i => i.name === itemName);
-                if (!exists && !can('addItem')) return showToast('الصنف غير موجود، وليس لديك صلاحية إضافة صنف', 'error');
-                const ok = await run(async () => {
-                    if (!exists) await addDoc(colRef('items'), { name: itemName, openingBalance: 0, openings: {}, order: state.items.length + 1, createdAt: new Date().toISOString() });
-                    await addDoc(colRef('dispenseLogs'), { date, itemName, qty, note, ...stamp() });
-                    if (me.isAdmin) await recalcMonths([date.slice(0, 7)]);
-                }, `تم تسجيل صرف (${qty}) من "${itemName}"`);
-                if (ok) { $('disp-item').value = $('disp-qty').value = $('disp-note').value = ''; $('disp-item').focus(); }
+            $('dispense-form').addEventListener('submit', e => { e.preventDefault(); saveDispense(); });
+            $('cart-save').addEventListener('click', saveDispense);
+            $('cart-add').addEventListener('click', () => {
+                if (cart.length >= 20) return showToast('احفظ القايمة الأول (20 صنف)', 'error');
+                const entry = readEntry();
+                if (entry) { cart.push(entry); renderCart(); clearEntry(); }
+            });
+            $('cart-list').addEventListener('click', e => { const i = e.target.dataset.cart; if (i !== undefined) { cart.splice(Number(i), 1); renderCart(); } });
+            $('print-month').addEventListener('click', printLedger);
+            $('print-short').addEventListener('click', printShortage);
+            document.querySelector('.tab-btn[data-tab="audit"]').addEventListener('click', loadAudit);
+            $('inv-table-body').addEventListener('change', e => {
+                const id = e.target.dataset.min, v = Number(e.target.value);
+                if (!id || !me.isAdmin) return;
+                if (e.target.value === '' || !(v >= 0)) return renderInventoryTable();
+                run(() => updateDoc(doc(colRef('items'), id), { [`mins.${current}`]: v }), 'تم حفظ الحد الأدنى');
             });
 
             $('balance-form').addEventListener('submit', async e => {
@@ -1358,9 +1462,12 @@
                 const entry = listOf(kind).find(x => x.id === $('em-id').value);
                 if (!entry) return;
                 const ok = await run(async () => {
-                    await updateDoc(doc(colRef(COLLECTIONS[kind]), entry.id), {
-                        qty, [kind === 'log' ? 'note' : 'reason']: $('em-note').value.trim(), editedByName: me.name, editedAt: serverTimestamp()
+                    const note = $('em-note').value.trim(), batch = writeBatch(db);
+                    batch.update(doc(colRef(COLLECTIONS[kind]), entry.id), {
+                        qty, [kind === 'log' ? 'note' : 'reason']: note, editedByName: me.name, editedAt: serverTimestamp()
                     });
+                    auditSet(batch, 'edit', kind, entry, { qty, note });
+                    await batch.commit();
                     if (me.isAdmin) await recalcMonths([entry.date.slice(0, 7)]);
                 }, 'تم التعديل');
                 if (ok) closeModal('edit-modal');
@@ -1471,5 +1578,6 @@
 
         bootstrap();
     </script>
+<div id="print-area"></div>
 </body>
 </html>
