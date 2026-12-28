@@ -46,7 +46,8 @@
     <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="icon" href="icon-192.png">
     <meta name="apple-mobile-web-app-title" content="مستشفي الجلاء التعليمي">
-    <style>#print-area{display:none}@media print{body>:not(#print-area){display:none!important}#print-area{display:block;color:#000}#print-area table{width:100%;border-collapse:collapse;font-size:12px}#print-area th,#print-area td{border:1px solid #000;padding:3px 6px;text-align:center}}</style>
+    <style>#print-area{display:none}@media print{body>:not(#print-area){display:none!important}#print-area{display:block;color:#000}#print-area table{width:100%;border-collapse:collapse;font-size:12px}#print-area td{unicode-bidi:plaintext}#print-area th,#print-area td{border:1px solid #000;padding:3px 6px;text-align:center}}</style>
+<style>@media screen and (max-width:640px){body{padding-bottom:72px}header nav{position:fixed;bottom:0;left:0;right:0;z-index:35;background:#1e293b}header nav .tab-btn{flex:1 0 auto;flex-direction:column;justify-content:center;gap:2px;font-size:11px;padding:8px 10px}#toast-container{bottom:84px}}</style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
@@ -65,11 +66,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20 shrink-0">
-                        <svg class="w-6 h-6 text-sky-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
-                        </svg>
-                    </div>
+                    <img src="icon-192.png" alt="لوجو مستشفي الجلاء التعليمي" class="w-16 h-16 rounded-xl bg-white shrink-0">
                     <div>
                         <h1 id="page-title" class="text-xl sm:text-2xl font-bold tracking-tight">سجل صرف الصيدلية</h1>
                         <p class="text-xs sm:text-sm text-sky-100/90">إدارة المنصرف اليومي والأرصدة مع حفظ سحابي فوري ودائم</p>
@@ -119,6 +116,7 @@
 
         <!-- TAB 1: DAILY DISPENSING -->
         <section id="tab-daily" class="tab-panel space-y-6">
+<button type="button" id="short-alert" class="hidden w-full text-right rounded-2xl border border-amber-300 bg-amber-50 text-amber-800 font-bold p-4"></button>
             <!-- Summary Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
@@ -150,6 +148,7 @@
                 </div>
             </div>
 
+            <div id="quick-items" class="hidden flex flex-wrap gap-2"></div>
             <!-- Dispensing Form -->
             <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
                 <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
@@ -165,6 +164,7 @@
                         <label for="disp-item" class="block text-sm font-semibold text-slate-700 mb-1">اسم الصنف (ابحث أو اختر)</label>
                         <input type="text" id="disp-item" list="items-datalist" placeholder="اكتب اسم الصنف..." required autocomplete="off" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                         <datalist id="items-datalist"></datalist>
+<p id="disp-hint" class="text-xs font-bold mt-1"></p>
                     </div>
                     <div class="lg:col-span-2">
                         <label for="disp-qty" class="block text-sm font-semibold text-slate-700 mb-1">الكمية المنصرفة</label>
@@ -227,6 +227,7 @@
                         <option value="all">جميع الحالات</option>
                         <option value="in">متوفر</option>
                         <option value="low">ناقص (وصل الحد الأدنى)</option>
+                        <option value="short">كل النواقص</option>
                         <option value="zero">نفد / سالب (&le; 0)</option>
                     </select>
                 </div>
@@ -267,7 +268,6 @@
 
         <!-- TAB 3: MONTHLY REPORT -->
         <section id="tab-monthly" class="tab-panel hidden space-y-6">
-<button type="button" id="print-month" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">طباعة دفتر العهدة</button>
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                 <div class="flex flex-col sm:flex-row sm:items-end gap-4">
                     <div>
@@ -313,6 +313,7 @@
 
         <!-- TAB 4: DATE RANGE REPORT & BACKUP -->
         <section id="tab-range" class="tab-panel hidden space-y-6">
+<button type="button" id="print-range" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">طباعة تقرير المنصرف</button>
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
                 <h2 class="text-lg font-bold text-slate-800">تقرير الفترة (بين تاريخين)</h2>
                 <div class="flex flex-col sm:flex-row sm:items-end gap-4">
@@ -843,14 +844,19 @@
             }
             const date = $('disp-date').value || getTodayStr();
             saving = true;
+            const done = [];
             const ok = await run(async () => {
                 const batch = writeBatch(db);
-                for (const l of list) batch.set(doc(colRef('dispenseLogs')), { date, ...l, ...stamp() });
+                for (const l of list) {
+                    const ref = doc(colRef('dispenseLogs')), entry = { date, ...l, ...stamp() };
+                    batch.set(ref, entry);
+                    done.push([ref, entry]);
+                }
                 await batch.commit();
                 if (me.isAdmin) await recalcMonths([date.slice(0, 7)]);
             }, list.length > 1 ? `تم تسجيل ${list.length} أصناف` : `تم تسجيل صرف (${list[0].qty}) من "${list[0].itemName}"`);
             saving = false;
-            if (ok) { cart = []; renderCart(); clearEntry(); }
+            if (ok) { cart = []; renderCart(); clearEntry(); renderHint(); showUndo(done); }
         }
 
         function printSheet(title, head, rows, signs = []) {
@@ -859,25 +865,28 @@
             window.print();
         }
 
-        async function printLedger() {
-            const month = $('monthly-picker').value || getCurrentMonthStr();
-            const prior = {}, now = {};
-            const put = (m, name, key, v) => {
-                const map = m < month ? prior : m === month ? now : null;
-                if (!map) return;
-                map[name] ||= { add: 0, sub: 0, disp: 0 };
-                map[name][key] += Number(v || 0);
-            };
-            closings.filter(c => c.pharmacy === current && isClosed(c.month)).forEach(c => c.rows.forEach(r => ['add', 'sub', 'disp'].forEach(k => put(c.month, r.name, k, r[k]))));
-            state.dispenseLogs.forEach(l => put(l.date.slice(0, 7), l.itemName, 'disp', l.qty));
-            state.balanceTx.forEach(t => put(t.date.slice(0, 7), t.itemName, t.type === 'add' ? 'add' : 'sub', t.qty));
-            const zero = { add: 0, sub: 0, disp: 0 };
+        async function printRange() {
+            const from = $('range-from').value, to = $('range-to').value, ph = current;
+            if (!from || !to || from > to) return showToast('اختار تاريخ البداية والنهاية صح', 'error');
+            let all;
+            try { all = await fetchRecords('0000-00-00', to); }
+            catch (e) { console.error(e); return showToast('تعذر تحميل بيانات التقرير', 'error'); }
+            if (ph !== current) return;
+            const start = {}, used = {};
+            const plus = (map, name, v) => map[name] = (map[name] || 0) + v;
+            all.logs.filter(l => pharmacyOf(l) === ph).forEach(l => l.date < from ? plus(start, l.itemName, -Number(l.qty || 0)) : plus(used, l.itemName, Number(l.qty || 0)));
+            all.tx.filter(t => pharmacyOf(t) === ph).forEach(t => plus(start, t.itemName, (t.type === 'add' ? 1 : -1) * Number(t.qty || 0)));
             const rows = state.items.map(i => {
-                const p = prior[i.name] || zero, n = now[i.name] || zero;
-                const start = num(openingFor(i, current) + p.add - p.sub - p.disp);
-                return [i.name, start, num(n.add), num(n.sub), num(n.disp), num(start + n.add - n.sub - n.disp), ''];
-            }).filter(r => r.slice(1, 6).some(v => v !== 0)).map((r, i) => [i + 1, ...r]);
-            printSheet('دفتر العهدة عن شهر ' + month, ['م', 'الصنف', 'رصيد أول الشهر', 'الوارد', 'المخصوم', 'المنصرف', 'رصيد آخر الشهر', 'ملاحظات'], rows, ['أمين العهدة', 'رئيس الصيدلية', 'مدير المستشفى']);
+                const s = num(openingFor(i, ph) + (start[i.name] || 0)), d = num(used[i.name]);
+                return [i.name, s, d, num(s - d), ''];
+            }).filter(r => r[1] || r[2] || r[3]).map((r, i) => [i + 1, ...r]);
+            const tr = (r, t) => `<tr>${r.map(v => `<${t}>${esc(v)}</${t}>`).join('')}</tr>`;
+            $('print-area').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;font-weight:700"><div style="line-height:1.8">الهيئة العامة للمعاهد والمستشفيات التعليمية<br>مستشفي الجلاء التعليمي</div><img src="icon-192.png" alt="" style="width:96px;height:96px"></div>
+                <div style="text-align:center;font-weight:700;margin:16px 0"><div style="font-size:18px">صيدلية ${PHARMACIES[ph]}</div><div>تقرير المنصرف خلال الفترة من ${esc(from)} إلى ${esc(to)}</div></div>
+                <table><thead>${tr(['م', 'اسم الصنف', 'رصيد البداية', 'المنصرف', 'الرصيد المتبقي', 'ملاحظات'], 'th')}</thead><tbody>${rows.map(r => tr(r, 'td')).join('')}</tbody></table>
+                <div style="display:flex;justify-content:space-between;margin-top:40px;font-weight:700;text-align:center;break-inside:avoid">${['توقيع القائم بالجرد', 'توقيع مدير الصيادلة', 'توقيع مدير المستشفي'].map(s => `<div>${s}<br><br>....................</div>`).join('')}</div>`;
+            await $('print-area').querySelector('img').decode().catch(() => {});
+            window.print();
         }
 
         function printShortage() {
@@ -886,7 +895,45 @@
             printSheet('قايمة النواقص ' + getTodayStr(), ['م', 'الصنف', 'المتبقي', 'الحد الأدنى', 'الكمية المطلوبة'], rows, ['الصيدلي', 'أمين المخزن']);
         }
 
+        function renderHint() {
+            const item = state.items.find(i => i.name === $('disp-item').value.trim());
+            const rem = item ? remainingOf(item, computeMaps()) : 0;
+            $('disp-hint').textContent = item ? `الرصيد المتاح: ${rem}` : '';
+            $('disp-hint').className = 'text-xs font-bold mt-1 ' + (item && rem <= minFor(item) ? 'text-amber-600' : 'text-emerald-700');
+        }
+
+        function renderQuick() {
+            const maps = computeMaps(), count = {};
+            const short = state.items.filter(i => remainingOf(i, maps) <= minFor(i)).length;
+            $('short-alert').textContent = `تنبيه: ${short} صنف وصل للحد الأدنى. اضغط لعرضها`;
+            $('short-alert').classList.toggle('hidden', !short);
+            state.dispenseLogs.forEach(l => count[l.itemName] = (count[l.itemName] || 0) + 1);
+            const score = i => (count[i.name] || 0) * 1e9 + (maps.dispensedByItem[i.name] || 0);
+            const top = state.items.filter(score).sort((a, b) => score(b) - score(a)).slice(0, 8);
+            $('quick-items').innerHTML = top.map(i => `<button type="button" data-quick="${esc(i.name)}" class="px-4 py-2 rounded-xl border border-blue-200 bg-blue-50 text-blue-800 text-sm font-bold">+ ${esc(i.name)}</button>`).join('');
+            $('quick-items').classList.toggle('hidden', !top.length);
+            renderHint();
+        }
+
+        function showUndo(done) {
+            const box = document.createElement('div');
+            box.className = 'pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white bg-slate-900 flex justify-between items-center gap-3';
+            box.innerHTML = '<span>لو في غلطة</span><button type="button" class="px-4 py-2 rounded-lg bg-amber-400 text-slate-900 font-bold">تراجع</button>';
+            box.querySelector('button').addEventListener('click', () => {
+                box.remove();
+                run(async () => {
+                    const batch = writeBatch(db);
+                    done.forEach(([ref, entry]) => { batch.delete(ref); auditSet(batch, 'delete', 'log', entry); });
+                    await batch.commit();
+                    if (me.isAdmin) await recalcMonths([done[0][1].date.slice(0, 7)]);
+                }, 'تم التراجع عن الصرف');
+            });
+            $('toast-container').appendChild(box);
+            setTimeout(() => box.remove(), 10000);
+        }
+
         function renderStats() {
+            renderQuick();
             const today = getTodayStr();
             $('stat-today-count').textContent = state.dispenseLogs.filter(l => l.date === today).length;
             $('stat-total-dispensed').textContent = num(Object.values(computeMaps().dispensedByItem).reduce((a, b) => a + b, 0));
@@ -932,6 +979,7 @@
             const rows = state.items.filter(item => {
                 const rem = remainingOf(item, maps);
                 if (search && !item.name.toLowerCase().includes(search)) return false;
+                if (filter === 'short') return rem <= minFor(item);
                 if (filter === 'in') return rem > minFor(item);
                 if (filter === 'low') return rem > 0 && rem <= minFor(item);
                 if (filter === 'zero') return rem <= 0;
@@ -1065,7 +1113,8 @@
         }
 
         function renderAll() {
-            $('items-datalist').innerHTML = state.items.map(i => `<option value="${esc(i.name)}"></option>`).join('');
+            const maps = computeMaps();
+            $('items-datalist').innerHTML = state.items.map(i => `<option value="${esc(i.name)}">المتبقي ${remainingOf(i, maps)}</option>`).join('');
             renderStats(); renderLogTable(); renderTxTable(); renderInventoryTable(); renderMonthlyReport(); renderRangeReport(); renderDailyReport(); renderSummary();
         }
 
@@ -1399,13 +1448,23 @@
 
             $('dispense-form').addEventListener('submit', e => { e.preventDefault(); saveDispense(); });
             $('cart-save').addEventListener('click', saveDispense);
+            $('disp-item').addEventListener('input', renderHint);
+            $('quick-items').addEventListener('click', e => {
+                const name = e.target.dataset.quick;
+                if (!name) return;
+                $('disp-item').value = name; renderHint(); $('disp-qty').focus();
+            });
+            $('short-alert').addEventListener('click', () => {
+                $('inv-search').value = ''; $('inv-status-filter').value = 'short';
+                showTab('inventory'); renderInventoryTable();
+            });
             $('cart-add').addEventListener('click', () => {
                 if (cart.length >= 20) return showToast('احفظ القايمة الأول (20 صنف)', 'error');
                 const entry = readEntry();
                 if (entry) { cart.push(entry); renderCart(); clearEntry(); }
             });
             $('cart-list').addEventListener('click', e => { const i = e.target.dataset.cart; if (i !== undefined) { cart.splice(Number(i), 1); renderCart(); } });
-            $('print-month').addEventListener('click', printLedger);
+            $('print-range').addEventListener('click', printRange);
             $('print-short').addEventListener('click', printShortage);
             document.querySelector('.tab-btn[data-tab="audit"]').addEventListener('click', loadAudit);
             $('inv-table-body').addEventListener('change', e => {
