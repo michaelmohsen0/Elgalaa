@@ -382,6 +382,13 @@
         </section>
         <section id="tab-users" class="tab-panel hidden space-y-4">
             <button type="button" id="add-user-btn" class="bg-blue-600 text-white font-bold px-5 py-2.5 rounded-xl">+ إضافة مستخدم</button>
+            <div class="bg-white rounded-2xl border p-4 text-sm"><h3 class="font-bold mb-2">ملخص اليوم</h3><div id="today-summary"></div></div>
+            <div id="act-panel" class="hidden bg-white rounded-2xl border p-4 space-y-3 text-sm">
+                <h3 class="font-bold">نشاط: <span id="act-name"></span></h3>
+                <div class="flex flex-wrap gap-2 items-center">من <input type="datetime-local" id="act-from" class="rounded-xl border border-slate-300 px-2 py-1"> إلى <input type="datetime-local" id="act-to" class="rounded-xl border border-slate-300 px-2 py-1">
+                <button type="button" id="act-show" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">عرض</button><button type="button" id="act-print" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">طباعة تقرير الوردية</button></div>
+                <div class="overflow-x-auto max-h-96 overflow-y-auto"><table class="w-full text-right"><tbody id="act-body"></tbody></table></div>
+            </div>
             <div id="users-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
         <section id="tab-summary" class="tab-panel hidden space-y-4">
@@ -1096,16 +1103,97 @@
             return [head, ...rows];
         }
 
+        let presence = {}, act = null;
+        const millis = t => t?.toMillis ? t.toMillis() : 0;
+        const when = ms => new Date(ms).toLocaleString('ar-EG');
+
+        function seenLine(uid) {
+            const ms = millis(presence[uid]?.lastSeen);
+            if (!ms) return '<p class="text-xs text-slate-400">لم يظهر بعد</p>';
+            const mins = Math.floor((Date.now() - ms) / 60000);
+            if (mins < 3) return `<p class="text-xs font-bold text-emerald-600">● نشط دلوقتي، ${esc(PHARMACIES[presence[uid].pharmacy] || '')}</p>`;
+            return `<p class="text-xs text-slate-500">آخر ظهور: ${mins < 60 ? `من ${mins} دقيقة` : esc(when(ms))}</p>`;
+        }
+
+        function renderToday() {
+            if (!me || !me.isAdmin) return;
+            const count = {};
+            [...allLogs, ...allTx].forEach(r => {
+                const ms = millis(r.createdTs);
+                if (!ms || dayStr(new Date(ms)) !== getTodayStr()) return;
+                const key = `${r.byName}، صيدلية ${PHARMACIES[pharmacyOf(r)]}`;
+                count[key] = (count[key] || 0) + 1;
+            });
+            $('today-summary').innerHTML = Object.entries(count).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<p>${esc(k)}: <b>${n}</b> حركة</p>`).join('') || '<p class="text-slate-400">لا توجد حركات النهارده.</p>';
+        }
+
+        async function showActivity() {
+            if (!act) return;
+            const user = act, from = new Date($('act-from').value).getTime(), to = new Date($('act-to').value).getTime() + 59999;
+            if (!(from <= to)) return showToast('اختار الوقت صح', 'error');
+            try {
+                const get = async (name, field = 'byUid') => fromSnap(await getDocs(query(colRef(name), where(field, '==', user.id))));
+                const [logs, tx, audit, logins] = await Promise.all([get('dispenseLogs'), get('balanceTransactions'), get('auditLogs'), get('logins', 'uid')]);
+                if (act !== user) return;
+                const row = (ms, r, type, item, qty, note) => ({ ms, ph: PHARMACIES[r.pharmacy] || '', type, item, qty, note });
+                user.rows = [
+                    ...logs.map(r => row(millis(r.createdTs), r, 'صرف', r.itemName, r.qty, r.note)),
+                    ...tx.map(r => row(millis(r.createdTs), r, r.pairId ? 'تحويل' : r.type === 'add' ? 'إضافة رصيد' : 'خصم', r.itemName, r.qty, r.reason)),
+                    ...audit.map(r => row(millis(r.at), r, r.action === 'delete' ? 'حذف' : 'تعديل', r.itemName, r.after ? `${r.before?.qty} ← ${r.after.qty}` : r.before?.qty ?? '', '')),
+                    ...logins.map(r => row(millis(r.at), r, 'دخول', '', '', ''))
+                ].filter(r => r.ms >= from && r.ms <= to).sort((a, b) => a.ms - b.ms);
+                $('act-body').innerHTML = user.rows.map(r => `<tr class="border-t">${[when(r.ms), r.type, r.ph, r.item, r.qty, r.note].map(v => `<td class="p-2">${esc(v)}</td>`).join('')}</tr>`).join('') || '<tr><td class="p-3 text-center text-slate-400">لا يوجد نشاط في الفترة دي.</td></tr>';
+                return user.rows;
+            } catch (e) { console.error(e); showToast('تعذر تحميل النشاط', 'error'); }
+        }
+
+        function openActivity(id) {
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+            act = { id, name: u.name };
+            $('act-name').textContent = u.name;
+            const now = new Date(), time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            $('act-from').value = getTodayStr() + 'T00:00';
+            $('act-to').value = getTodayStr() + 'T' + time;
+            $('act-panel').classList.remove('hidden');
+            $('act-panel').scrollIntoView({ block: 'center' });
+            showActivity();
+        }
+
+        async function printShift() {
+            const rows = await showActivity();
+            if (!rows) return;
+            const tr = (r, t) => `<tr>${r.map(v => `<${t}>${esc(v)}</${t}>`).join('')}</tr>`;
+            const body = rows.filter(r => r.type === 'صرف').map((r, i) => [i + 1, when(r.ms), r.ph, r.item, r.qty, r.note || '']);
+            $('print-area').innerHTML = `<div style="text-align:center;font-weight:700;margin-bottom:12px"><div>مستشفي الجلاء التعليمي</div><div>تقرير تسليم وردية: ${esc(act.name)}</div><div>من ${esc(when(new Date($('act-from').value)))} إلى ${esc(when(new Date($('act-to').value)))}</div></div><table><thead>${tr(['م', 'الوقت', 'الصيدلية', 'الصنف', 'الكمية', 'ملاحظة'], 'th')}</thead><tbody>${body.map(r => tr(r, 'td')).join('')}</tbody></table><div style="display:flex;justify-content:space-between;margin-top:40px;font-weight:700"><div>توقيع المسلِّم<br><br>....................</div><div>توقيع المستلم<br><br>....................</div></div>`;
+            window.print();
+        }
+
+        // staff only: a login entry once per browser session, then a "still here" mark every 2 minutes
+        function startPresence() {
+            const who = { uid: me.uid, name: me.name };
+            const beat = () => {
+                if (document.visibilityState === 'visible') setDoc(doc(colRef('presence'), me.uid), { ...who, pharmacy: current, lastSeen: serverTimestamp() }).catch(console.warn);
+            };
+            const key = 'logged_' + me.uid;
+            if (!sessionStorage.getItem(key)) addDoc(colRef('logins'), { ...who, at: serverTimestamp() }).then(() => sessionStorage.setItem(key, '1')).catch(console.warn);
+            beat();
+            setInterval(beat, 120000);
+            document.addEventListener('visibilitychange', beat);
+        }
+
         function renderUsers() {
             if (!me || !me.isAdmin) return;
             $('users-list').innerHTML = users.length ? users.map(u => `
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-1">
                     <p class="font-bold">${esc(u.name)} <span class="text-xs ${u.active ? 'text-emerald-600' : 'text-rose-600'}">${u.active ? 'مفعّل' : 'موقوف'}</span></p>
+                    ${seenLine(u.id)}
                     <p class="text-sm text-slate-600">اليوزر: <span dir="ltr">${esc(u.username)}</span></p>
                     <p class="text-sm text-slate-600">الباسورد: <span dir="ltr">${esc(passwords[u.id] ?? '—')}</span></p>
                     <p class="text-sm text-sky-700">${esc((u.pharmacies || ['er']).map(k => PHARMACIES[k]).join('، '))}</p>
                     <p class="text-xs text-slate-500">${esc(Object.keys(PERMS).filter(k => u.perms?.[k]).map(k => PERMS[k]).join('، ') || 'صرف فقط')}</p>
                     <div class="flex gap-2 pt-2">
+                        <button type="button" data-user-activity="${esc(u.id)}" class="px-3 py-1 rounded-lg bg-slate-100 text-xs font-bold">النشاط</button>
                         <button type="button" data-user-edit="${esc(u.id)}" class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">تعديل</button>
                         <button type="button" data-user-delete="${esc(u.id)}" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">حذف</button>
                     </div>
@@ -1115,7 +1203,7 @@
         function renderAll() {
             const maps = computeMaps();
             $('items-datalist').innerHTML = state.items.map(i => `<option value="${esc(i.name)}">المتبقي ${remainingOf(i, maps)}</option>`).join('');
-            renderStats(); renderLogTable(); renderTxTable(); renderInventoryTable(); renderMonthlyReport(); renderRangeReport(); renderDailyReport(); renderSummary();
+            renderStats(); renderLogTable(); renderTxTable(); renderInventoryTable(); renderMonthlyReport(); renderRangeReport(); renderDailyReport(); renderSummary(); renderToday();
         }
 
         function showTab(name) {
@@ -1217,6 +1305,7 @@
         async function startData() {
             if (dataStarted) return;
             dataStarted = true;
+            if (!me.isAdmin) startPresence();
             if (me.isAdmin) {
                 if ((await getDocs(colRef('items'))).empty) {
                     const batch = writeBatch(db);
@@ -1252,6 +1341,8 @@
             });
             if (me.isAdmin) {
                 listen(userCol(), snap => { users = fromSnap(snap); renderUsers(); });
+                listen(colRef('presence'), snap => { presence = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); renderUsers(); });
+                setInterval(renderUsers, 60000);
                 listen(secretCol(), snap => { passwords = Object.fromEntries(snap.docs.map(d => [d.id, d.data().password])); renderUsers(); });
             }
         }
@@ -1259,6 +1350,7 @@
         async function logout(message) {
             if (message) sessionStorage.setItem('loginMessage', message);
             [...unsubscribers, ...dataListeners].forEach(u => u());
+            if (me && !me.isAdmin) sessionStorage.removeItem('logged_' + me.uid);
             await signOut(auth);
             location.reload();
         }
@@ -1465,6 +1557,9 @@
             });
             $('cart-list').addEventListener('click', e => { const i = e.target.dataset.cart; if (i !== undefined) { cart.splice(Number(i), 1); renderCart(); } });
             $('print-range').addEventListener('click', printRange);
+            $('act-show').addEventListener('click', showActivity);
+            $('act-print').addEventListener('click', printShift);
+            $('users-list').addEventListener('click', e => { const id = e.target.dataset.userActivity; if (id) openActivity(id); });
             $('print-short').addEventListener('click', printShortage);
             document.querySelector('.tab-btn[data-tab="audit"]').addEventListener('click', loadAudit);
             $('inv-table-body').addEventListener('change', e => {
