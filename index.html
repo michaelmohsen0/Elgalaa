@@ -77,6 +77,19 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
 #sync-text{display:none}
 }
 </style>
+<style>
+#chat-bar{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+#chat-last{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#64748b;font-size:13px}
+#chat-badge{background:#dc2626;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+#chat-panel{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;z-index:45;flex-direction:column;background:#f1f5f9;max-width:640px;margin:0 auto}
+#chat-list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:85%;background:#fff;border-radius:14px;padding:8px 12px;align-self:flex-start;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow-wrap:anywhere}
+.msg.mine{align-self:flex-end;background:#dbeafe}
+.msg-head{font-size:12px;font-weight:700;color:#1d4ed8}
+.msg-head span{font-size:10px;font-weight:400;color:#64748b;margin-inline-start:6px}
+.msg-foot{font-size:10px;color:#94a3b8;display:flex;gap:12px;justify-content:space-between}
+.ann{background:#fef2f2;border:2px solid #f87171;border-radius:18px;padding:14px;margin-bottom:12px}
+</style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
@@ -159,6 +172,9 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
 
         <!-- TAB 1: DAILY DISPENSING -->
         <section id="tab-daily" class="tab-panel space-y-6">
+<div id="announcements"></div>
+<button type="button" id="new-ann" class="hidden w-full rounded-xl border border-dashed border-rose-300 bg-white text-rose-700 font-bold text-sm py-2">📢 إعلان جديد</button>
+<button type="button" id="chat-bar"><b class="text-sm" style="white-space:nowrap">💬 الشات</b><span id="chat-last">لا توجد رسائل</span><span id="chat-badge" class="hidden"></span></button>
 <button type="button" id="short-alert" class="hidden w-full text-right rounded-2xl border border-amber-300 bg-amber-50 text-amber-800 font-bold p-4"></button>
             <!-- Summary Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -568,6 +584,9 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="export">الطباعة والتصدير والنسخ الاحتياطي</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="summary">التقرير المجمع لكل الصيدليات</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="audit">سجل التعديلات</label>
+            <p class="text-xs font-bold text-slate-500 pt-1">التواصل</p>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="chat">الكتابة في الشات</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="announce">نشر إعلان</label>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-100 text-sm font-semibold">إلغاء</button>
                 <button type="submit" id="um-submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">حفظ</button>
@@ -610,6 +629,38 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">حفظ</button>
             </div>
         </form>
+    </div>
+    <div id="chat-panel" class="hidden">
+        <div class="bg-blue-700 text-white flex items-center justify-between px-4 py-3" style="background:#1d4ed8;color:#fff">
+            <b>💬 شات الصيدليات</b><button type="button" id="chat-close" class="text-2xl leading-none px-2">✕</button>
+        </div>
+        <div id="chat-list"></div>
+        <form id="chat-form" class="flex gap-2 p-3 bg-white border-t" style="padding-bottom:calc(12px + env(safe-area-inset-bottom))">
+            <input id="chat-text" maxlength="500" autocomplete="off" placeholder="اكتب رسالة…" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm" style="flex:1;min-width:0;font-size:16px">
+            <button type="submit" class="px-5 rounded-xl bg-blue-600 text-white text-sm font-bold">إرسال</button>
+        </form>
+        <p id="chat-off" class="hidden p-3 text-center text-sm text-slate-500 bg-white border-t">الكتابة في الشات مقفولة لحسابك.</p>
+    </div>
+    <div id="ann-modal" class="fixed inset-0 bg-slate-900/50 z-40 hidden items-center justify-center p-4">
+        <form id="ann-form" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3" style="max-height:90vh;overflow-y:auto">
+            <h3 class="text-lg font-bold">📢 إعلان جديد</h3>
+            <textarea id="ann-text" required maxlength="1000" rows="4" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></textarea>
+            <label class="block text-sm font-semibold">يظهر لمدة<select id="ann-duration" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="1">ساعة</option><option value="6">٦ ساعات</option><option value="24" selected>يوم</option><option value="72">٣ أيام</option><option value="168">أسبوع</option><option value="until">لحد تاريخ معين</option></select></label>
+            <input type="datetime-local" id="ann-until" class="hidden w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+            <label class="block text-sm font-semibold">يظهر لمين<select id="ann-target" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"></select></label>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-100 text-sm font-semibold">إلغاء</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">نشر</button>
+            </div>
+        </form>
+    </div>
+    <div id="reads-modal" class="fixed inset-0 bg-slate-900/50 z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3" style="max-height:90vh;overflow-y:auto">
+            <h3 class="text-lg font-bold">مين قرا الإعلان</h3>
+            <div id="reads-body" class="text-sm space-y-3"></div>
+            <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-100 text-sm font-semibold">إغلاق</button>
+        </div>
     </div>
     <!-- MODAL: Confirm Dialog -->
     <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -675,11 +726,13 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             reports: 'عرض التقارير (شهري، فترة، نواقص)',
             export: 'الطباعة والتصدير والنسخ الاحتياطي',
             summary: 'التقرير المجمع لكل الصيدليات',
-            audit: 'سجل التعديلات'
+            audit: 'سجل التعديلات',
+            chat: 'الكتابة في الشات',
+            announce: 'نشر إعلان'
         };
         // accounts saved before a permission existed keep what they could already do
         const hasPerm = (perms, key) => {
-            const fallback = { dispense: true, editToday: true, stockAdd: perms?.stock, stockSub: perms?.stock, export: perms?.reports };
+            const fallback = { dispense: true, editToday: true, chat: true, stockAdd: perms?.stock, stockSub: perms?.stock, export: perms?.reports };
             return (perms?.[key] ?? fallback[key]) === true;
         };
 
@@ -1366,6 +1419,124 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
         }
         const viewing = key => !$('tab-reports').classList.contains('hidden') && report === key;
 
+        // chat and announcements are shared by all pharmacies
+        let chat = [], announcements = [], reads = [], socialReady = false;
+        const tsMs = t => t?.toDate ? t.toDate().getTime() : Date.now();
+        const shortTime = t => new Date(tsMs(t)).toLocaleString('ar-EG', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' });
+        const seenKey = () => 'chatSeen_' + me.uid;
+        let chatSeen = 0;
+        const chatOpen = () => !$('chat-panel').classList.contains('hidden');
+        function markSeen() {
+            chatSeen = Math.max(chatSeen, ...chat.map(m => tsMs(m.at)), 0);
+            try { localStorage.setItem(seenKey(), chatSeen); } catch {}
+        }
+
+        function renderChat() {
+            if (!me) return;
+            if (chatOpen()) markSeen();
+            const last = chat[chat.length - 1];
+            $('chat-last').textContent = last ? `${last.name}: ${last.text}` : 'لا توجد رسائل';
+            const unread = chat.filter(m => m.uid !== me.uid && tsMs(m.at) > chatSeen).length;
+            $('chat-badge').textContent = unread + ' جديدة';
+            $('chat-badge').classList.toggle('hidden', !unread);
+            $('chat-form').classList.toggle('hidden', !can('chat'));
+            $('chat-off').classList.toggle('hidden', can('chat'));
+            const list = $('chat-list'), atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+            list.innerHTML = chat.length ? chat.map(m => `<div class="msg${m.uid === me.uid ? ' mine' : ''}">
+                <div class="msg-head">${esc(m.name)}<span>صيدلية ${esc(PHARMACIES[m.pharmacy] || '')}</span></div>
+                <div class="text-sm" style="white-space:pre-wrap">${esc(m.text)}</div>
+                <div class="msg-foot"><span>${shortTime(m.at)}</span>${me.isAdmin || m.uid === me.uid ? `<button type="button" data-msg-del="${esc(m.id)}" class="text-rose-600">مسح</button>` : ''}</div></div>`).join('')
+                : '<p class="text-center text-slate-400 text-sm">ابدأ المحادثة.</p>';
+            if (atEnd) list.scrollTop = list.scrollHeight;
+        }
+
+        function renderAnnouncements() {
+            if (!me) return;
+            const mine = myPharmacies(), now = Date.now();
+            const active = announcements.filter(a => a.expiresMs > now && (me.isAdmin || a.uid === me.uid || a.pharmacy === 'all' || mine.includes(a.pharmacy)))
+                .sort((a, b) => tsMs(b.at) - tsMs(a.at));
+            const btn = 'class="px-3 py-1.5 rounded-lg text-xs font-bold ';
+            $('announcements').innerHTML = active.map(a => {
+                const read = reads.some(r => r.ann === a.id && r.uid === me.uid);
+                const actions = [
+                    me.isAdmin ? `<button type="button" data-reads="${esc(a.id)}" ${btn}bg-white text-slate-700 border">مين قرا؟</button>`
+                        : read ? '<span class="text-xs font-bold text-emerald-700">✓ قريته</span>' : `<button type="button" data-read="${esc(a.id)}" ${btn}bg-emerald-600 text-white">تم، قريت</button>`,
+                    me.isAdmin || (a.uid === me.uid && can('announce')) ? `<button type="button" data-ann-stop="${esc(a.id)}" ${btn}bg-rose-100 text-rose-700">إيقاف</button>` : ''
+                ].join(' ');
+                return `<div class="ann"><p class="text-xs font-bold text-rose-700">📢 إعلان مهم${a.pharmacy === 'all' ? '' : ' · صيدلية ' + esc(PHARMACIES[a.pharmacy])}</p>
+                    <p class="font-bold mt-2" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(a.text)}</p>
+                    <p class="text-xs text-slate-500 mt-2">من: ${esc(a.name)} · لحد ${shortTime({ toDate: () => new Date(a.expiresMs) })}</p>
+                    <div class="flex gap-2 mt-2" style="align-items:center">${actions}</div></div>`;
+            }).join('');
+            $('new-ann').classList.toggle('hidden', !can('announce'));
+        }
+
+        function showReads(id) {
+            const a = announcements.find(x => x.id === id);
+            if (!a) return;
+            const got = new Map(reads.filter(r => r.ann === id).map(r => [r.uid, r.at]));
+            const staff = users.filter(u => u.active !== false && (a.pharmacy === 'all' || (u.pharmacies || ['er']).includes(a.pharmacy)));
+            const yes = staff.filter(u => got.has(u.id)), no = staff.filter(u => !got.has(u.id));
+            const list = (title, rows) => `<div><p class="font-bold">${title} (${rows.length})</p>${rows.join('') || '<p class="text-slate-400">—</p>'}</div>`;
+            $('reads-body').innerHTML = list('✅ قروه', yes.map(u => `<p>${esc(u.name)} <span class="text-xs text-slate-400">${shortTime(got.get(u.id))}</span></p>`))
+                + list('⏳ لسه', no.map(u => `<p>${esc(u.name)}</p>`));
+            openModal('reads-modal');
+        }
+
+        function startSocial() {
+            if (socialReady) return;
+            socialReady = true;
+            try { chatSeen = Number(localStorage.getItem(seenKey()) || 0); } catch {}
+            const quiet = (ref, fn) => unsubscribers.push(onSnapshot(ref, fn, console.warn));
+            quiet(query(colRef('chat'), orderBy('at', 'desc'), limit(60)), snap => { chat = fromSnap(snap).sort((a, b) => tsMs(a.at) - tsMs(b.at)); renderChat(); });
+            quiet(colRef('announcements'), snap => { announcements = fromSnap(snap); renderAnnouncements(); });
+            quiet(me.isAdmin ? colRef('annReads') : query(colRef('annReads'), where('uid', '==', me.uid)), snap => { reads = fromSnap(snap); renderAnnouncements(); });
+            setInterval(renderAnnouncements, 30000);   // drop the ones whose time is up
+
+            $('chat-bar').addEventListener('click', () => {
+                openModal('chat-panel'); renderChat();
+                $('chat-list').scrollTop = $('chat-list').scrollHeight;
+            });
+            $('chat-close').addEventListener('click', () => { closeModal('chat-panel'); renderChat(); });
+            $('chat-form').addEventListener('submit', async e => {
+                e.preventDefault();
+                const text = $('chat-text').value.trim();
+                if (!text || !can('chat')) return;
+                $('chat-text').value = '';
+                $('chat-text').focus();
+                try {
+                    await addDoc(colRef('chat'), { text, uid: me.uid, name: me.name, pharmacy: current, at: serverTimestamp() });
+                    $('chat-list').scrollTop = $('chat-list').scrollHeight;
+                } catch (err) { console.error(err); $('chat-text').value = text; showToast('الرسالة ما اتبعتتش', 'error'); }
+            });
+            $('chat-list').addEventListener('click', e => {
+                const id = e.target.closest('[data-msg-del]')?.dataset.msgDel;
+                if (id && confirm('مسح الرسالة؟')) run(() => deleteDoc(doc(colRef('chat'), id)), 'تم مسح الرسالة');
+            });
+            $('announcements').addEventListener('click', e => {
+                const { read, annStop, reads: who } = e.target.closest('button')?.dataset || {};
+                if (read) run(() => setDoc(doc(colRef('annReads'), read + '_' + me.uid), { ann: read, uid: me.uid, name: me.name, at: serverTimestamp() }), 'تمام');
+                if (annStop && confirm('إيقاف الإعلان؟')) run(() => deleteDoc(doc(colRef('announcements'), annStop)), 'تم إيقاف الإعلان');
+                if (who) showReads(who);
+            });
+            $('new-ann').addEventListener('click', () => {
+                $('ann-form').reset();
+                $('ann-until').classList.add('hidden');
+                $('ann-target').innerHTML = '<option value="all">كل الصيدليات</option>' + Object.entries(PHARMACIES).map(([k, v]) => `<option value="${k}">صيدلية ${v}</option>`).join('');
+                openModal('ann-modal');
+            });
+            $('ann-duration').addEventListener('change', () => $('ann-until').classList.toggle('hidden', $('ann-duration').value !== 'until'));
+            $('ann-form').addEventListener('submit', async e => {
+                e.preventDefault();
+                const text = $('ann-text').value.trim(), d = $('ann-duration').value;
+                const expiresMs = d === 'until' ? new Date($('ann-until').value).getTime() : Date.now() + Number(d) * 3600000;
+                if (!text || !can('announce')) return;
+                if (!(expiresMs > Date.now())) return showToast('اختار وقت انتهاء بعد دلوقتي', 'error');
+                const ok = await run(() => addDoc(colRef('announcements'), { text, uid: me.uid, name: me.isAdmin ? 'د. مايكل محسن' : me.name, pharmacy: $('ann-target').value, expiresMs, at: serverTimestamp() }), 'تم نشر الإعلان');
+                if (ok) closeModal('ann-modal');
+            });
+        }
+
         function applyPermissions() {
             const show = (el, yes) => el.classList.toggle('hidden', !yes);
             const tab = n => document.querySelector(`.tab-btn[data-tab="${n}"]`);
@@ -1388,6 +1559,8 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             setTitle();
             if (moved && dataStarted) switchPharmacy(current);
             $('who').textContent = me.name;
+            renderChat();
+            renderAnnouncements();
             refreshView();
         }
 
@@ -1481,6 +1654,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
         async function startData() {
             if (dataStarted) return;
             dataStarted = true;
+            startSocial();
             if (!me.isAdmin) startPresence();
             if (me.isAdmin) {
                 if ((await getDocs(colRef('items'))).empty) {
@@ -1597,7 +1771,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             $('um-username').disabled = !!u;
             $('um-password').value = u ? (passwords[id] || '') : '';
             $('um-active').checked = u ? u.active : true;
-            document.querySelectorAll('.um-perm').forEach(c => c.checked = u ? hasPerm(u.perms, c.value) : ['dispense', 'editToday'].includes(c.value));
+            document.querySelectorAll('.um-perm').forEach(c => c.checked = u ? hasPerm(u.perms, c.value) : ['dispense', 'editToday', 'chat'].includes(c.value));
             document.querySelectorAll('.um-pharmacy').forEach(c => c.checked = u ? (u.pharmacies || ['er']).includes(c.value) : c.value === current);
             openModal('user-modal');
         }
@@ -1725,7 +1899,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
         function initEvents() {
             document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
             document.addEventListener('click', handleClick);
-            document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', () => ['balance-modal', 'add-item-modal', 'edit-modal', 'user-modal', 'transfer-modal', 'opening-modal', 'rename-modal'].forEach(closeModal)));
+            document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', () => ['balance-modal', 'add-item-modal', 'edit-modal', 'user-modal', 'transfer-modal', 'opening-modal', 'rename-modal', 'ann-modal', 'reads-modal'].forEach(closeModal)));
             $('confirm-cancel').addEventListener('click', () => { closeModal('confirm-modal'); confirmCallback = null; });
             $('confirm-ok').addEventListener('click', () => { closeModal('confirm-modal'); const fn = confirmCallback; confirmCallback = null; if (fn) fn(); });
             $('logout-btn').addEventListener('click', () => logout());
