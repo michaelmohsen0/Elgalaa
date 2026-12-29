@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مستشفي الجلاء التعليمي</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>سجل صرف أصناف الطوارئ</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Arabic Font: Cairo -->
@@ -47,7 +47,7 @@
     <link rel="icon" href="icon-192.png">
     <meta name="apple-mobile-web-app-title" content="مستشفي الجلاء التعليمي">
     <style>#print-area{display:none}@media print{body>:not(#print-area){display:none!important}#print-area{display:block;color:#000}#print-area table{width:100%;border-collapse:collapse;font-size:12px}#print-area td{unicode-bidi:plaintext}#print-area th,#print-area td{border:1px solid #000;padding:3px 6px;text-align:center}}</style>
-<style>@media screen and (max-width:640px){body{padding-bottom:72px}header nav{position:fixed;bottom:0;left:0;right:0;z-index:35;background:#1e293b}header nav .tab-btn{flex:1 0 auto;flex-direction:column;justify-content:center;gap:2px;font-size:11px;padding:8px 10px}#toast-container{bottom:84px}}</style>
+<style>@media screen and (max-width:640px){body{padding-bottom:72px}header nav{position:fixed;bottom:0;left:0;right:0;z-index:35;background:#1e293b!important;box-shadow:0 -4px 12px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom)}header nav .tab-btn.text-white{background:#334155!important}header nav .tab-btn{flex:1 0 auto;flex-direction:column;justify-content:center;gap:2px;font-size:11px;padding:8px 10px}#toast-container{bottom:84px}}</style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
@@ -93,17 +93,11 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                     الأرصدة وإدارة الرصيد
                 </button>
-                <button data-tab="monthly" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 border-transparent text-sky-100/80 hover:text-white hover:bg-white/5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    التقرير الشهري
-                </button>
-                <button data-tab="range" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 border-transparent text-sky-100/80 hover:text-white hover:bg-white/5">
+                <button data-tab="reports" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 border-transparent text-sky-100/80 hover:text-white hover:bg-white/5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    تقرير الفترة والنسخ الاحتياطي
+                    التقارير
                 </button>
                 <button data-tab="users" class="tab-btn hidden px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-sky-100/80">المستخدمين</button>
-                <button data-tab="summary" class="tab-btn hidden px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-sky-100/80">التقرير المجمع</button>
-<button data-tab="audit" class="tab-btn hidden px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-sky-100/80">سجل التعديلات</button>
             </div>
         </nav>
     </header>
@@ -181,8 +175,6 @@
                         </button>
                     </div>
                 </form>
-<div class="mt-3 flex gap-2"><button type="button" id="cart-add" class="px-4 py-2 rounded-xl bg-slate-100 text-sm font-bold">+ أضف للقايمة</button><button type="button" id="cart-save" class="hidden px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold"></button></div>
-<ul id="cart-list" class="mt-2 text-sm divide-y"></ul>
             </div>
 
             <!-- Dispensing Log Table -->
@@ -231,7 +223,6 @@
                         <option value="zero">نفد / سالب (&le; 0)</option>
                     </select>
                 </div>
-                <button type="button" id="print-short" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">طباعة النواقص</button>
 <button id="open-add-item-modal" type="button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2 whitespace-nowrap">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                     إضافة صنف جديد
@@ -266,8 +257,10 @@
             </div>
         </section>
 
+        <section id="tab-reports" class="tab-panel hidden space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"><button type="button" data-rep="monthly" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">المنصرف الشهري</button><button type="button" data-rep="range" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">تقرير فترة ويومي</button><button type="button" data-rep="shortage" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">النواقص</button><button type="button" data-rep="summary" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">المجمع للصيدليات</button><button type="button" data-rep="audit" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">سجل التعديلات</button><button type="button" data-rep="backup" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">تصدير ونسخ احتياطي</button></div>
         <!-- TAB 3: MONTHLY REPORT -->
-        <section id="tab-monthly" class="tab-panel hidden space-y-6">
+        <section id="tab-monthly" class="rep-panel space-y-6">
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                 <div class="flex flex-col sm:flex-row sm:items-end gap-4">
                     <div>
@@ -283,6 +276,7 @@
                         <span>عرض المنصرف فقط (&gt; 0)</span>
                     </label>
                 </div>
+                <button type="button" id="print-monthly" data-needs="export" class="px-4 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-bold">طباعة</button>
                 <div class="bg-blue-50 border border-blue-100 rounded-xl px-4 py-2.5 text-center sm:text-left">
                     <p class="text-xs text-blue-700 font-medium">إجمالي المنصرف في الشهر</p>
                     <p id="monthly-grand-total" class="text-2xl font-extrabold text-blue-800">0</p>
@@ -312,8 +306,8 @@
         </section>
 
         <!-- TAB 4: DATE RANGE REPORT & BACKUP -->
-        <section id="tab-range" class="tab-panel hidden space-y-6">
-<button type="button" id="print-range" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">طباعة تقرير المنصرف</button>
+        <section id="tab-range" class="rep-panel hidden space-y-6">
+<button type="button" id="print-range" data-needs="export" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">طباعة تقرير المنصرف</button>
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
                 <h2 class="text-lg font-bold text-slate-800">تقرير الفترة (بين تاريخين)</h2>
                 <div class="flex flex-col sm:flex-row sm:items-end gap-4">
@@ -336,11 +330,43 @@
                 <div class="p-5 flex flex-wrap items-center gap-3">
                     <h2 class="text-lg font-bold text-slate-800">الصرف اليومي لكل صنف (خلال الفترة المحددة)</h2>
                     <select id="daily-item" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
-                    <button type="button" id="daily-export" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">تصدير CSV</button>
+                    <button type="button" id="daily-export" data-needs="export" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">تصدير CSV</button>
                 </div>
                 <div class="overflow-auto custom-scroll max-h-96"><table class="w-full text-sm text-right"><tbody id="daily-body" class="divide-y divide-slate-100"></tbody></table></div>
             </div>
 
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto custom-scroll">
+                    <table class="w-full text-sm text-right">
+                        <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 whitespace-nowrap">#</th>
+                                <th class="px-4 py-3 whitespace-nowrap">اسم الصنف</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">المنصرف في الفترة</th>
+                                <th class="px-4 py-3 whitespace-nowrap text-center">الرصيد الفعلي الحالي</th>
+                            </tr>
+                        </thead>
+                        <tbody id="range-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <section id="tab-shortage" class="rep-panel hidden space-y-4">
+            <button type="button" id="print-short" data-needs="export" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">طباعة النواقص</button>
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-sm text-right"><thead class="bg-slate-50"><tr><th class="px-4 py-3">الصنف</th><th class="px-4 py-3 text-center">المتبقي</th><th class="px-4 py-3 text-center">الحد الأدنى</th></tr></thead><tbody id="short-body" class="divide-y divide-slate-100"></tbody></table></div>
+        </section>
+        <section id="tab-summary" class="rep-panel hidden space-y-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-wrap gap-3 items-center">
+                <select id="sum-mode" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"><option value="rem">الرصيد المتبقي</option><option value="disp">المنصرف خلال فترة</option></select>
+                <span id="sum-dates" class="hidden flex flex-wrap gap-2 items-center">من <input type="date" id="sum-from" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"> إلى <input type="date" id="sum-to" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"></span>
+                <input type="text" id="sum-search" placeholder="بحث باسم الصنف..." class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                <button type="button" id="recalc" data-needs="admin" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">إعادة حساب الأرصدة</button>
+                <button type="button" id="sum-export" data-needs="export" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">تصدير CSV</button>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto custom-scroll"><table class="w-full text-sm text-right"><thead id="sum-head" class="bg-slate-50"></thead><tbody id="sum-body" class="divide-y divide-slate-100"></tbody></table></div>
+        </section>
+    <section id="tab-audit" class="rep-panel hidden"><div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-sm text-right"><thead><tr><th class="p-3">الوقت</th><th>مين</th><th>العملية</th><th>الصيدلية</th><th>الصنف</th><th>التفاصيل</th></tr></thead><tbody id="audit-body"></tbody></table></div></section>
+        <section id="tab-backup" class="rep-panel hidden">
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
                 <h2 class="text-lg font-bold text-slate-800 mb-3">التصدير والنسخ الاحتياطي</h2>
                 <div class="flex flex-wrap gap-3">
@@ -364,21 +390,7 @@
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="overflow-x-auto custom-scroll">
-                    <table class="w-full text-sm text-right">
-                        <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
-                            <tr>
-                                <th class="px-4 py-3 whitespace-nowrap">#</th>
-                                <th class="px-4 py-3 whitespace-nowrap">اسم الصنف</th>
-                                <th class="px-4 py-3 whitespace-nowrap text-center">المنصرف في الفترة</th>
-                                <th class="px-4 py-3 whitespace-nowrap text-center">الرصيد الفعلي الحالي</th>
-                            </tr>
-                        </thead>
-                        <tbody id="range-table-body" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </div>
+        </section>
         </section>
         <section id="tab-users" class="tab-panel hidden space-y-4">
             <button type="button" id="add-user-btn" class="bg-blue-600 text-white font-bold px-5 py-2.5 rounded-xl">+ إضافة مستخدم</button>
@@ -391,17 +403,6 @@
             </div>
             <div id="users-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
-        <section id="tab-summary" class="tab-panel hidden space-y-4">
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-wrap gap-3 items-center">
-                <select id="sum-mode" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"><option value="rem">الرصيد المتبقي</option><option value="disp">المنصرف خلال فترة</option></select>
-                <span id="sum-dates" class="hidden flex flex-wrap gap-2 items-center">من <input type="date" id="sum-from" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"> إلى <input type="date" id="sum-to" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"></span>
-                <input type="text" id="sum-search" placeholder="بحث باسم الصنف..." class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
-                <button type="button" id="recalc" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">إعادة حساب الأرصدة</button>
-                <button type="button" id="sum-export" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">تصدير CSV</button>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto custom-scroll"><table class="w-full text-sm text-right"><thead id="sum-head" class="bg-slate-50"></thead><tbody id="sum-body" class="divide-y divide-slate-100"></tbody></table></div>
-        </section>
-    <section id="tab-audit" class="tab-panel hidden"><div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-sm text-right"><thead><tr><th class="p-3">الوقت</th><th>مين</th><th>العملية</th><th>الصيدلية</th><th>الصنف</th><th>التفاصيل</th></tr></thead><tbody id="audit-body"></tbody></table></div></section>
 </main>
 
     <!-- MODAL: Adjust Balance (+ Add / - Subtract Transaction) -->
@@ -496,13 +497,25 @@
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-pharmacy" value="inpatient">الداخلي</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-pharmacy" value="outpatient">الخارجي</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-pharmacy" value="insurance">التأمين</label>
-            <p class="text-sm font-bold pt-2">الصلاحيات (الصرف متاح للجميع)</p>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="stock">إضافة وخصم رصيد</label>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="addItem">إضافة صنف جديد</label>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="manageOld">تعديل وحذف أي حركة قديمة</label>
+            <p class="text-sm font-bold pt-2">الصلاحيات</p>
+            <p class="text-xs font-bold text-slate-500 pt-1">الصرف</p>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="dispense">تسجيل صرف</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="editToday">تعديل وحذف حركته في نفس اليوم</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="manageOld">تعديل وحذف الحركات القديمة</label>
+            <p class="text-xs font-bold text-slate-500 pt-1">الأرصدة</p>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="stockAdd">إضافة رصيد</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="stockSub">خصم رصيد</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="opening">الرصيد الافتتاحي</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="setMin">تعديل الحد الأدنى</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="transfer">التحويل بين الصيدليات</label>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="reports">التقارير وتصدير البيانات</label>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="audit">عرض سجل الحذف والتعديل</label>
+            <p class="text-xs font-bold text-slate-500 pt-1">الأصناف</p>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="addItem">إضافة صنف جديد</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="deleteItem">حذف صنف من الصيدلية</label>
+            <p class="text-xs font-bold text-slate-500 pt-1">التقارير</p>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="reports">عرض التقارير (شهري، فترة، نواقص)</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="export">الطباعة والتصدير والنسخ الاحتياطي</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="summary">التقرير المجمع لكل الصيدليات</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="audit">سجل التعديلات</label>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-100 text-sm font-semibold">إلغاء</button>
                 <button type="submit" id="um-submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">حفظ</button>
@@ -520,6 +533,17 @@
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-100 text-sm font-semibold">إلغاء</button>
                 <button type="submit" id="tr-submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">تحويل</button>
+            </div>
+        </form>
+    </div>
+    <div id="opening-modal" class="fixed inset-0 bg-slate-900/50 z-40 hidden items-center justify-center p-4">
+        <form id="opening-form" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3">
+            <h3 class="text-lg font-bold">الرصيد الافتتاحي: <span id="op-label"></span></h3>
+            <input type="hidden" id="op-item-id">
+            <label class="block text-sm font-semibold">القيمة<input type="number" id="op-qty" min="0" step="any" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></label>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-100 text-sm font-semibold">إلغاء</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">حفظ</button>
             </div>
         </form>
     </div>
@@ -572,12 +596,25 @@
         const USER_DOMAIN = '@staff.emergency-log27.firebaseapp.com';
         const PHARMACIES = { er: 'الطوارئ', nafqa: 'النفقة', inpatient: 'الداخلي', outpatient: 'الخارجي', insurance: 'التأمين' };
         const PERMS = {
+            dispense: 'تسجيل صرف',
+            editToday: 'تعديل وحذف حركته في نفس اليوم',
+            manageOld: 'تعديل وحذف الحركات القديمة',
+            stockAdd: 'إضافة رصيد',
+            stockSub: 'خصم رصيد',
+            opening: 'الرصيد الافتتاحي',
+            setMin: 'تعديل الحد الأدنى',
             transfer: 'التحويل بين الصيدليات',
-            stock: 'إضافة وخصم رصيد',
             addItem: 'إضافة صنف جديد',
-            manageOld: 'تعديل وحذف أي حركة قديمة',
-            reports: 'التقارير وتصدير البيانات',
-            audit: 'عرض سجل الحذف والتعديل'
+            deleteItem: 'حذف صنف من الصيدلية',
+            reports: 'عرض التقارير (شهري، فترة، نواقص)',
+            export: 'الطباعة والتصدير والنسخ الاحتياطي',
+            summary: 'التقرير المجمع لكل الصيدليات',
+            audit: 'سجل التعديلات'
+        };
+        // accounts saved before a permission existed keep what they could already do
+        const hasPerm = (perms, key) => {
+            const fallback = { dispense: true, editToday: true, stockAdd: perms?.stock, stockSub: perms?.stock, export: perms?.reports };
+            return (perms?.[key] ?? fallback[key]) === true;
         };
 
         const app = initializeApp(firebaseConfig);
@@ -586,7 +623,7 @@
         let secondary = null;
 
         let me = null; // { uid, name, isAdmin, perms }
-        const state = { items: [], dispenseLogs: [], balanceTx: [] };
+        const state = { items: [], allItems: [], dispenseLogs: [], balanceTx: [] };
         let current = 'er';              // selected pharmacy
         let allLogs = [], allTx = [];    // every pharmacy (admin only); staff hold the selected one
         let dataListeners = [];
@@ -602,7 +639,7 @@
         const colRef = name => collection(db, 'artifacts', appId, 'public', 'data', name);
         const userCol = () => collection(db, 'artifacts', appId, 'users');
         const secretCol = () => collection(db, 'artifacts', appId, 'secrets');
-        const can = perm => !!me && (me.isAdmin || me.perms[perm] === true);
+        const can = perm => !!me && (me.isAdmin || hasPerm(me.perms, perm));
         const num = v => Number(Number(v || 0).toFixed(2));
 
         const myPharmacies = () => me.isAdmin ? Object.keys(PHARMACIES) : me.pharmacies;
@@ -623,7 +660,7 @@
         function canChange(entry) {
             if (!me.isAdmin && entry.date <= meta.locked) return false;
             if (can('manageOld')) return true;
-            if (!me || entry.byUid !== me.uid) return false;
+            if (!can('editToday') || entry.byUid !== me.uid) return false;
             const created = entry.createdTs && entry.createdTs.toDate ? entry.createdTs.toDate() : new Date();
             return dayStr(created) === getTodayStr();
         }
@@ -688,7 +725,7 @@
 
         // closed totals count up to the closing date; live records are everything after it
         function closedRows(ph) {
-            return closings.filter(c => c.pharmacy === ph && meta.through && c.month <= meta.through.slice(0, 7)).flatMap(c => c.rows);
+            return (!me?.isAdmin && ph !== current ? combined?.totals || [] : closings).filter(c => c.pharmacy === ph && meta.through && c.month <= meta.through.slice(0, 7)).flatMap(c => c.rows);
         }
 
         function computeMaps(logs = state.dispenseLogs, txs = state.balanceTx, ph = current) {
@@ -811,7 +848,7 @@
         const minFor = (item, ph = current) => Number(item.mins?.[ph] ?? 5);
 
         const auditSet = (batch, action, kind, e, after = null) => batch.set(doc(colRef('auditLogs')), {
-            action, kind, pharmacy: kind === 'item' ? '' : pharmacyOf(e), itemName: e.itemName || e.name || '', date: e.date || '',
+            action, kind, pharmacy: kind === 'item' ? current : pharmacyOf(e), itemName: e.itemName || e.name || '', date: e.date || '',
             before: kind === 'item' ? null : { qty: e.qty, note: (kind === 'log' ? e.note : e.reason) || '', by: e.byName || '' },
             after, byUid: me.uid, byName: me.name, at: serverTimestamp()
         });
@@ -823,16 +860,10 @@
                 const q = me.isAdmin ? query(colRef('auditLogs'), orderBy('at', 'desc'), limit(200)) : query(colRef('auditLogs'), where('pharmacy', '==', ph));
                 const rows = fromSnap(await getDocs(q)).sort((a, b) => (b.at?.seconds || 0) - (a.at?.seconds || 0)).slice(0, 200);
                 if (ph !== current) return;
-                $('audit-body').innerHTML = rows.map(a => `<tr class="border-t"><td class="p-3 whitespace-nowrap">${esc(a.at?.toDate().toLocaleString('ar-EG'))}</td><td>${esc(a.byName)}</td><td>${a.action === 'delete' ? 'حذف' : 'تعديل'}</td><td>${esc(PHARMACIES[a.pharmacy] || 'كل الصيدليات')}</td><td>${esc(a.itemName)} ${esc(a.date)}</td><td>${a.before ? `الكمية ${esc(a.before.qty)}${a.after ? ' ← ' + esc(a.after.qty) : ''}، ملاحظة: ${esc(a.before.note || '—')}${a.after ? ' ← ' + esc(a.after.note || '—') : ''}، سجلها: ${esc(a.before.by)}` : 'حذف صنف'}</td></tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center">لا يوجد سجل.</td></tr>';
+                $('audit-body').innerHTML = rows.map(a => `<tr class="border-t"><td class="p-3 whitespace-nowrap">${esc(a.at?.toDate().toLocaleString('ar-EG'))}</td><td>${esc(a.byName)}</td><td>${a.action === 'delete' ? (a.kind === 'item' ? 'حذف صنف' : 'حذف') : a.action === 'opening' ? 'رصيد افتتاحي' : 'تعديل'}</td><td>${esc(PHARMACIES[a.pharmacy] || 'كل الصيدليات')}</td><td>${esc(a.itemName)} ${esc(a.date)}</td><td>${a.action === 'opening' ? `${esc(a.after.was)} ← ${esc(a.after.qty)}` : a.before ? `الكمية ${esc(a.before.qty)}${a.after ? ' ← ' + esc(a.after.qty) : ''}، ملاحظة: ${esc(a.before.note || '—')}${a.after ? ' ← ' + esc(a.after.note || '—') : ''}، سجلها: ${esc(a.before.by)}` : 'حذف صنف'}</td></tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center">لا يوجد سجل.</td></tr>';
             } catch (e) { console.error(e); showToast('تعذر تحميل السجل', 'error'); }
         }
 
-        let cart = [];
-        function renderCart() {
-            $('cart-list').innerHTML = cart.map((c, i) => `<li class="py-1 flex justify-between"><span>${esc(c.itemName)} × ${c.qty} ${esc(c.note)}</span><button type="button" data-cart="${i}" class="text-rose-600 font-bold">شيل</button></li>`).join('');
-            $('cart-save').textContent = `حفظ القايمة (${cart.length})`;
-            $('cart-save').classList.toggle('hidden', !cart.length);
-        }
         const clearEntry = () => { $('disp-item').value = $('disp-qty').value = $('disp-note').value = ''; $('disp-item').focus(); };
         function readEntry() {
             const itemName = $('disp-item').value.trim(), qty = Number($('disp-qty').value), note = $('disp-note').value.trim();
@@ -843,12 +874,10 @@
         let saving = false;
         async function saveDispense() {
             if (saving) return;
-            const list = [...cart];
-            if (!list.length || $('disp-item').value.trim() || $('disp-qty').value) {
-                const entry = readEntry();
-                if (!entry) return;
-                list.push(entry);
-            }
+            if (!can('dispense')) return;
+            const entry = readEntry();
+            if (!entry) return;
+            const list = [entry];
             const date = $('disp-date').value || getTodayStr();
             saving = true;
             const done = [];
@@ -861,9 +890,9 @@
                 }
                 await batch.commit();
                 if (me.isAdmin) await recalcMonths([date.slice(0, 7)]);
-            }, list.length > 1 ? `تم تسجيل ${list.length} أصناف` : `تم تسجيل صرف (${list[0].qty}) من "${list[0].itemName}"`);
+            }, `تم تسجيل صرف (${entry.qty}) من "${entry.itemName}"`);
             saving = false;
-            if (ok) { cart = []; renderCart(); clearEntry(); renderHint(); showUndo(done); }
+            if (ok) { clearEntry(); renderHint(); if (canChange(done[0][1])) showUndo(done); }
         }
 
         function printSheet(title, head, rows, signs = []) {
@@ -883,7 +912,7 @@
             const plus = (map, name, v) => map[name] = (map[name] || 0) + v;
             all.logs.filter(l => pharmacyOf(l) === ph).forEach(l => l.date < from ? plus(start, l.itemName, -Number(l.qty || 0)) : plus(used, l.itemName, Number(l.qty || 0)));
             all.tx.filter(t => pharmacyOf(t) === ph).forEach(t => plus(start, t.itemName, (t.type === 'add' ? 1 : -1) * Number(t.qty || 0)));
-            const rows = state.items.map(i => {
+            const rows = reportItems(used).map(i => {
                 const s = num(openingFor(i, ph) + (start[i.name] || 0)), d = num(used[i.name]);
                 return [i.name, s, d, num(s - d), ''];
             }).filter(r => r[1] || r[2] || r[3]).map((r, i) => [i + 1, ...r]);
@@ -918,7 +947,7 @@
             const score = i => (count[i.name] || 0) * 1e9 + (maps.dispensedByItem[i.name] || 0);
             const top = state.items.filter(score).sort((a, b) => score(b) - score(a)).slice(0, 8);
             $('quick-items').innerHTML = top.map(i => `<button type="button" data-quick="${esc(i.name)}" class="px-4 py-2 rounded-xl border border-blue-200 bg-blue-50 text-blue-800 text-sm font-bold">+ ${esc(i.name)}</button>`).join('');
-            $('quick-items').classList.toggle('hidden', !top.length);
+            $('quick-items').classList.toggle('hidden', !top.length || !can('dispense'));
             renderHint();
         }
 
@@ -996,10 +1025,11 @@
                 const rem = remainingOf(item, maps);
                 const badge = rem <= 0 ? 'bg-rose-50 text-rose-700' : rem <= minFor(item) ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700';
                 const id = esc(item.id);
-                const buttons = (can('stock') ? `<button type="button" data-bal="add" data-id="${id}" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-xs">+ رصيد</button>
-                    <button type="button" data-bal="sub" data-id="${id}" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-bold text-xs">- خصم</button>` : '') +
+                const buttons = (can('stockAdd') ? `<button type="button" data-bal="add" data-id="${id}" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-xs">+ رصيد</button>` : '') +
+                    (can('stockSub') ? ` <button type="button" data-bal="sub" data-id="${id}" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-bold text-xs">- خصم</button>` : '') +
+                    (can('opening') ? ` <button type="button" data-opening="${id}" class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 font-bold text-xs">افتتاحي</button>` : '') +
                     (can('transfer') ? ` <button type="button" data-transfer="${id}" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold text-xs">تحويل</button>` : '') +
-                    (me?.isAdmin ? ` <button type="button" data-remove="item" data-id="${id}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold text-xs">حذف</button>` : '');
+                    (can('deleteItem') ? ` <button type="button" data-remove="item" data-id="${id}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold text-xs">حذف</button>` : '');
                 return `<tr class="hover:bg-slate-50">
                     <td class="px-4 py-3 text-slate-400">${i + 1}</td>
                     <td class="px-4 py-3 font-bold">${esc(item.name)}</td>
@@ -1008,7 +1038,7 @@
                     <td class="px-4 py-3 text-center text-amber-600">${num(maps.subByItem[item.name])}</td>
                     <td class="px-4 py-3 text-center text-blue-600">${num(maps.dispensedByItem[item.name])}</td>
                     <td class="px-4 py-3 text-center"><span class="font-bold px-3 py-0.5 rounded-full ${badge}">${rem}</span></td>
-                    <td class="px-4 py-3 text-center">${me?.isAdmin ? `<input type="number" min="0" step="any" data-min="${id}" value="${minFor(item)}" class="w-16 rounded-lg border text-center">` : minFor(item)}</td>
+                    <td class="px-4 py-3 text-center">${can('setMin') ? `<input type="number" min="0" step="any" data-min="${id}" value="${minFor(item)}" class="w-16 rounded-lg border text-center">` : minFor(item)}</td>
                     <td class="px-4 py-3 text-center whitespace-nowrap">${buttons || '—'}</td>
                 </tr>`;
             }).join('');
@@ -1023,7 +1053,7 @@
             else for (const l of state.dispenseLogs) if ((l.date || '').startsWith(month)) map[l.itemName] = (map[l.itemName] || 0) + Number(l.qty || 0);
             let total = 0;
             const rows = [];
-            for (const item of state.items) {
+            for (const item of reportItems(map)) {
                 const qty = num(map[item.name]);
                 total += qty;
                 if (search && !item.name.toLowerCase().includes(search)) continue;
@@ -1044,7 +1074,7 @@
             for (const l of recordsBetween(from, to)) {
                 range[l.itemName] = (range[l.itemName] || 0) + Number(l.qty || 0);
             }
-            const rows = state.items.map(item => {
+            const rows = reportItems(range).map(item => {
                 const disp = num(range[item.name]);
                 return { name: item.name, disp, current: remainingOf(item, maps) };
             }).filter(r => !onlyActive || r.disp > 0);
@@ -1064,7 +1094,7 @@
                 const days = map.get(l.itemName);
                 days[l.date] = (days[l.date] || 0) + Number(l.qty || 0);
             }
-            const order = new Map(state.items.map((item, i) => [item.name, i]));
+            const order = new Map(state.allItems.map((item, i) => [item.name, i]));
             return [...map].sort((a, b) => (order.get(a[0]) ?? 9999) - (order.get(b[0]) ?? 9999)).map(([name, days]) => ({
                 name,
                 days: Object.keys(days).sort().map(d => [d, num(days[d])]),
@@ -1085,17 +1115,18 @@
         }
 
         function renderSummary() {
-            if (!me || !me.isAdmin) return;
+            if (!can('summary')) return;
             const mode = $('sum-mode').value, from = $('sum-from').value, to = $('sum-to').value;
             $('sum-dates').classList.toggle('hidden', mode !== 'disp');
             const keys = Object.keys(PHARMACIES);
+            const logs = me.isAdmin ? allLogs : combined?.logs || [], txs = me.isAdmin ? allTx : combined?.tx || [];
             const maps = Object.fromEntries(keys.map(k => [k, mode === 'disp'
-                ? { dispensedByItem: recordsBetween(from, to, k).reduce((m, l) => (m[l.itemName] = (m[l.itemName] || 0) + Number(l.qty || 0), m), {}) }
-                : computeMaps(allLogs.filter(l => pharmacyOf(l) === k), allTx.filter(t => pharmacyOf(t) === k), k)]));
+                ? { dispensedByItem: (me.isAdmin ? recordsBetween(from, to, k) : logs.filter(l => pharmacyOf(l) === k)).reduce((m, l) => (m[l.itemName] = (m[l.itemName] || 0) + Number(l.qty || 0), m), {}) }
+                : computeMaps(logs.filter(l => pharmacyOf(l) === k), txs.filter(t => pharmacyOf(t) === k), k)]));
             const search = $('sum-search').value.trim().toLowerCase();
-            const rows = state.items.filter(i => !search || i.name.toLowerCase().includes(search)).map(i => {
-                const values = keys.map(k => mode === 'disp' ? num(maps[k].dispensedByItem[i.name]) : remainingOf(i, maps[k], k));
-                return [i.name, ...values, num(values.reduce((a, b) => a + b, 0))];
+            const rows = state.allItems.filter(i => (!search || i.name.toLowerCase().includes(search)) && keys.some(k => !hiddenIn(i, k))).map(i => {
+                const values = keys.map(k => mode === 'disp' ? num(maps[k].dispensedByItem[i.name]) : hiddenIn(i, k) ? '—' : remainingOf(i, maps[k], k));
+                return [i.name, ...values, num(values.reduce((a, b) => a + (Number(b) || 0), 0))];
             });
             const head = ['الصنف', ...keys.map(k => PHARMACIES[k]), 'الإجمالي'];
             $('sum-head').innerHTML = '<tr>' + head.map(h => `<th class="px-4 py-3 whitespace-nowrap">${esc(h)}</th>`).join('') + '</tr>';
@@ -1139,7 +1170,7 @@
                 user.rows = [
                     ...logs.map(r => row(millis(r.createdTs), r, 'صرف', r.itemName, r.qty, r.note)),
                     ...tx.map(r => row(millis(r.createdTs), r, r.pairId ? 'تحويل' : r.type === 'add' ? 'إضافة رصيد' : 'خصم', r.itemName, r.qty, r.reason)),
-                    ...audit.map(r => row(millis(r.at), r, r.action === 'delete' ? 'حذف' : 'تعديل', r.itemName, r.after ? `${r.before?.qty} ← ${r.after.qty}` : r.before?.qty ?? '', '')),
+                    ...audit.map(r => row(millis(r.at), r, r.action === 'delete' ? 'حذف' : r.action === 'opening' ? 'رصيد افتتاحي' : 'تعديل', r.itemName, r.action === 'opening' ? `${r.after.was} ← ${r.after.qty}` : r.after ? `${r.before?.qty} ← ${r.after.qty}` : r.before?.qty ?? '', '')),
                     ...logins.map(r => row(millis(r.at), r, 'دخول', '', '', ''))
                 ].filter(r => r.ms >= from && r.ms <= to).sort((a, b) => a.ms - b.ms);
                 $('act-body').innerHTML = user.rows.map(r => `<tr class="border-t">${[when(r.ms), r.type, r.ph, r.item, r.qty, r.note].map(v => `<td class="p-2">${esc(v)}</td>`).join('')}</tr>`).join('') || '<tr><td class="p-3 text-center text-slate-400">لا يوجد نشاط في الفترة دي.</td></tr>';
@@ -1191,7 +1222,7 @@
                     <p class="text-sm text-slate-600">اليوزر: <span dir="ltr">${esc(u.username)}</span></p>
                     <p class="text-sm text-slate-600">الباسورد: <span dir="ltr">${esc(passwords[u.id] ?? '—')}</span></p>
                     <p class="text-sm text-sky-700">${esc((u.pharmacies || ['er']).map(k => PHARMACIES[k]).join('، '))}</p>
-                    <p class="text-xs text-slate-500">${esc(Object.keys(PERMS).filter(k => u.perms?.[k]).map(k => PERMS[k]).join('، ') || 'صرف فقط')}</p>
+                    <p class="text-xs text-slate-500">${esc(Object.keys(PERMS).filter(k => hasPerm(u.perms, k)).map(k => PERMS[k]).join('، ') || 'بدون صلاحيات')}</p>
                     <div class="flex gap-2 pt-2">
                         <button type="button" data-user-activity="${esc(u.id)}" class="px-3 py-1 rounded-lg bg-slate-100 text-xs font-bold">النشاط</button>
                         <button type="button" data-user-edit="${esc(u.id)}" class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">تعديل</button>
@@ -1200,10 +1231,31 @@
                 </div>`).join('') : '<p class="text-slate-400 text-sm">لا يوجد مستخدمين بعد.</p>';
         }
 
+        function renderShortage() {
+            const maps = computeMaps();
+            const rows = state.items.filter(i => remainingOf(i, maps) <= minFor(i));
+            $('short-body').innerHTML = rows.length ? rows.map(i => `<tr><td class="px-4 py-2.5 font-bold">${esc(i.name)}</td><td class="px-4 py-2.5 text-center">${remainingOf(i, maps)}</td><td class="px-4 py-2.5 text-center">${minFor(i)}</td></tr>`).join('')
+                : '<tr><td colspan="3" class="px-4 py-8 text-center text-slate-400">لا توجد نواقص.</td></tr>';
+        }
+
+        // staff only hold their current pharmacy, so the combined report is fetched when opened
+        let combined = null;
+        async function loadSummary() {
+            if (!me || me.isAdmin || !can('summary')) return;
+            try {
+                const get = async (name, ...w) => fromSnap(await getDocs(w.length ? query(colRef(name), ...w) : colRef(name)));
+                const disp = $('sum-mode').value === 'disp';
+                const range = disp ? [where('date', '>=', $('sum-from').value), where('date', '<=', $('sum-to').value)] : [where('date', '>', meta.through)];
+                const [logs, tx, totals] = await Promise.all([get('dispenseLogs', ...range), get('balanceTransactions', ...range), get('closings')]);
+                combined = { logs, tx, totals };
+                renderSummary();
+            } catch (e) { console.error(e); showToast('تعذر تحميل التقرير المجمع', 'error'); }
+        }
+
         function renderAll() {
             const maps = computeMaps();
             $('items-datalist').innerHTML = state.items.map(i => `<option value="${esc(i.name)}">المتبقي ${remainingOf(i, maps)}</option>`).join('');
-            renderStats(); renderLogTable(); renderTxTable(); renderInventoryTable(); renderMonthlyReport(); renderRangeReport(); renderDailyReport(); renderSummary(); renderToday();
+            renderStats(); renderLogTable(); renderTxTable(); renderInventoryTable(); renderMonthlyReport(); renderRangeReport(); renderDailyReport(); renderSummary(); renderShortage(); renderToday();
         }
 
         function showTab(name) {
@@ -1215,16 +1267,36 @@
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
         }
 
+        let report = 'monthly';
+        const reportAllowed = key => key === 'summary' ? can('summary') : key === 'audit' ? can('audit') : key === 'backup' ? can('export') : can('reports');
+        const REPORTS = ['monthly', 'range', 'shortage', 'summary', 'audit', 'backup'];
+        function showReport(key) {
+            report = key;
+            REPORTS.forEach(k => $('tab-' + k).classList.toggle('hidden', k !== key || !reportAllowed(k)));
+            document.querySelectorAll('.rep-btn').forEach(b => {
+                const on = b.dataset.rep === key;
+                ['bg-blue-600', 'text-white', 'border-blue-600'].forEach(c => b.classList.toggle(c, on));
+                ['bg-white', 'text-slate-700', 'border-slate-200'].forEach(c => b.classList.toggle(c, !on));
+                b.classList.toggle('hidden', !reportAllowed(b.dataset.rep));
+            });
+            if (!me) return;
+            if (key === 'audit') loadAudit();
+            if (key === 'summary') loadSummary();
+            loadSelectedPeriods();
+        }
+        const viewing = key => !$('tab-reports').classList.contains('hidden') && report === key;
+
         function applyPermissions() {
             const show = (el, yes) => el.classList.toggle('hidden', !yes);
             const tab = n => document.querySelector(`.tab-btn[data-tab="${n}"]`);
-            show(tab('monthly'), can('reports'));
-            show(tab('range'), can('reports'));
+            const allowed = REPORTS.filter(reportAllowed);
+            show(tab('reports'), allowed.length > 0);
             show(tab('users'), me.isAdmin);
-            show(tab('summary'), me.isAdmin);
-            show(tab('audit'), can('audit'));
             show($('open-add-item-modal'), can('addItem'));
+            show($('dispense-form').parentElement, can('dispense'));
+            document.querySelectorAll('[data-needs]').forEach(el => show(el, el.dataset.needs === 'admin' ? me.isAdmin : can(el.dataset.needs)));
             show($('import-label'), me.isAdmin);
+            showReport(allowed.includes(report) ? report : allowed[0] || 'monthly');
             const panel = document.querySelector('.tab-panel:not(.hidden)');
             if (panel && tab(panel.id.slice(4)).classList.contains('hidden')) showTab('daily');
             const mine = myPharmacies();
@@ -1249,7 +1321,12 @@
             document.title = $('page-title').textContent = 'سجل صرف صيدلية ' + PHARMACIES[current];
         }
 
+        const hiddenIn = (item, ph) => item.hidden?.[ph] === true;
+        // items of this pharmacy, plus deleted ones that still have dispensing in the report being shown
+        const reportItems = (map, ph = current) => state.allItems.filter(i => !hiddenIn(i, ph) || map[i.name]);
+
         function refreshView() {
+            state.items = state.allItems.filter(i => !hiddenIn(i, current));
             state.dispenseLogs = allLogs.filter(l => pharmacyOf(l) === current);
             state.balanceTx = allTx.filter(t => pharmacyOf(t) === current);
             renderAll();
@@ -1270,8 +1347,10 @@
 
         function switchPharmacy(ph) {
             current = ph;
-            cart = []; renderCart(); $('audit-body').innerHTML = '';
-            if (!$('tab-audit').classList.contains('hidden')) loadAudit();
+            $('audit-body').innerHTML = '';
+            combined = null;
+            if (viewing('audit')) loadAudit();
+            if (viewing('summary')) loadSummary();
             setTitle();
             if (!me.isAdmin) { allLogs = []; allTx = []; closings = []; listenRecords(); }
             refreshView();
@@ -1286,8 +1365,8 @@
         function loadSelectedPeriods() {
             const month = viewMonth();
             if (isClosed(month)) ensureMonths(month + '-01', month + '-31');
-            if (!$('tab-range').classList.contains('hidden')) ensureMonths($('range-from').value, $('range-to').value);
-            if (me.isAdmin && !$('tab-summary').classList.contains('hidden') && $('sum-mode').value === 'disp') ensureMonths($('sum-from').value, $('sum-to').value);
+            if (viewing('range')) ensureMonths($('range-from').value, $('range-to').value);
+            if (me.isAdmin && viewing('summary') && $('sum-mode').value === 'disp') ensureMonths($('sum-from').value, $('sum-to').value);
         }
 
         // records saved before pharmacies existed all belong to ER
@@ -1325,8 +1404,8 @@
             }
             setDateLimits();
             listen(colRef('items'), snap => {
-                state.items = fromSnap(snap).sort((a, b) => (a.order || 9999) - (b.order || 9999) || (a.name || '').localeCompare(b.name || '', 'ar'));
-                renderAll();
+                state.allItems = fromSnap(snap).sort((a, b) => (a.order || 9999) - (b.order || 9999) || (a.name || '').localeCompare(b.name || '', 'ar'));
+                refreshView();
                 setSyncStatus('ok', '✓ محفوظ تلقائياً');
             });
             listenRecords();
@@ -1421,7 +1500,7 @@
             $('um-username').disabled = !!u;
             $('um-password').value = u ? (passwords[id] || '') : '';
             $('um-active').checked = u ? u.active : true;
-            document.querySelectorAll('.um-perm').forEach(c => c.checked = !!u?.perms?.[c.value]);
+            document.querySelectorAll('.um-perm').forEach(c => c.checked = u ? hasPerm(u.perms, c.value) : ['dispense', 'editToday'].includes(c.value));
             document.querySelectorAll('.um-pharmacy').forEach(c => c.checked = u ? (u.pharmacies || ['er']).includes(c.value) : c.value === current);
             openModal('user-modal');
         }
@@ -1432,7 +1511,15 @@
         function handleClick(e) {
             const btn = e.target.closest('button');
             if (!btn) return;
-            const { id, edit, remove, bal, transfer, userEdit, userDelete } = btn.dataset;
+            const { id, edit, remove, bal, transfer, opening, userEdit, userDelete } = btn.dataset;
+            if (opening) {
+                const item = state.items.find(x => x.id === opening);
+                if (!item) return;
+                $('op-item-id').value = opening;
+                $('op-label').textContent = item.name;
+                $('op-qty').value = num(openingFor(item, current));
+                return openModal('opening-modal');
+            }
             if (edit) {
                 const entry = listOf(edit).find(x => x.id === id);
                 if (!entry) return;
@@ -1445,7 +1532,15 @@
             } else if (remove) {
                 const entry = listOf(remove).find(x => x.id === id);
                 if (!entry) return;
-                const extra = entry.pairId ? ' سيلغى التحويل من الصيدليتين.' : remove === 'item' ? ' سيحذف من كل الصيدليات.' : '';
+                if (remove === 'item') {
+                    return showConfirm('حذف صنف', `حذف "${entry.name}" من صيدلية ${PHARMACIES[current]} بس؟ رصيده الحالي ${remainingOf(entry, computeMaps())}.`, () => run(() => {
+                        const batch = writeBatch(db);
+                        batch.update(doc(colRef('items'), id), { [`hidden.${current}`]: true });
+                        auditSet(batch, 'delete', 'item', entry);
+                        return batch.commit();
+                    }, 'تم حذف الصنف من الصيدلية'));
+                }
+                const extra = entry.pairId ? ' سيلغى التحويل من الصيدليتين.' : '';
                 showConfirm('تأكيد الحذف', `حذف "${entry.itemName || entry.name}"؟${extra}`, () => run(() => {
                     const batch = writeBatch(db);
                     batch.delete(doc(colRef(COLLECTIONS[remove]), id));
@@ -1459,7 +1554,7 @@
                 $('tr-item-id').value = transfer;
                 $('tr-label').textContent = item.name;
                 $('tr-remaining').textContent = remainingOf(item, computeMaps());
-                $('tr-to').innerHTML = Object.keys(PHARMACIES).filter(k => k !== current).map(k => `<option value="${k}">${PHARMACIES[k]}</option>`).join('');
+                $('tr-to').innerHTML = Object.keys(PHARMACIES).filter(k => k !== current && !hiddenIn(item, k)).map(k => `<option value="${k}">${PHARMACIES[k]}</option>`).join('');
                 $('tr-qty').value = $('tr-note').value = '';
                 openModal('transfer-modal');
             } else if (bal) {
@@ -1506,8 +1601,8 @@
             };
             const ref = (name, id) => id ? doc(colRef(name), id) : doc(colRef(name));
             for (const item of parsed.items || []) {
-                const existing = state.items.find(i => i.name === item.name);
-                writes.push([ref('items', existing ? existing.id : item.id), { name: item.name, openingBalance: Number(item.openingBalance || 0), openings: item.openings || {}, ...(item.mins && { mins: item.mins }), order: item.order || 999 }]);
+                const existing = state.allItems.find(i => i.name === item.name);
+                writes.push([ref('items', existing ? existing.id : item.id), { name: item.name, openingBalance: Number(item.openingBalance || 0), openings: item.openings || {}, ...(item.mins && { mins: item.mins }), ...(item.hidden && { hidden: item.hidden }), order: item.order || 999 }]);
             }
             for (const l of parsed.dispenseLogs || []) writes.push([ref('dispenseLogs', l.id), revive(l)]);
             for (const t of parsed.balanceTx || []) writes.push([ref('balanceTransactions', t.id), revive(t)]);
@@ -1521,7 +1616,7 @@
         function initEvents() {
             document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
             document.addEventListener('click', handleClick);
-            document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', () => ['balance-modal', 'add-item-modal', 'edit-modal', 'user-modal', 'transfer-modal'].forEach(closeModal)));
+            document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', () => ['balance-modal', 'add-item-modal', 'edit-modal', 'user-modal', 'transfer-modal', 'opening-modal'].forEach(closeModal)));
             $('confirm-cancel').addEventListener('click', () => { closeModal('confirm-modal'); confirmCallback = null; });
             $('confirm-ok').addEventListener('click', () => { closeModal('confirm-modal'); const fn = confirmCallback; confirmCallback = null; if (fn) fn(); });
             $('logout-btn').addEventListener('click', () => logout());
@@ -1539,7 +1634,6 @@
             });
 
             $('dispense-form').addEventListener('submit', e => { e.preventDefault(); saveDispense(); });
-            $('cart-save').addEventListener('click', saveDispense);
             $('disp-item').addEventListener('input', renderHint);
             $('quick-items').addEventListener('click', e => {
                 const name = e.target.dataset.quick;
@@ -1550,21 +1644,21 @@
                 $('inv-search').value = ''; $('inv-status-filter').value = 'short';
                 showTab('inventory'); renderInventoryTable();
             });
-            $('cart-add').addEventListener('click', () => {
-                if (cart.length >= 20) return showToast('احفظ القايمة الأول (20 صنف)', 'error');
-                const entry = readEntry();
-                if (entry) { cart.push(entry); renderCart(); clearEntry(); }
-            });
-            $('cart-list').addEventListener('click', e => { const i = e.target.dataset.cart; if (i !== undefined) { cart.splice(Number(i), 1); renderCart(); } });
             $('print-range').addEventListener('click', printRange);
             $('act-show').addEventListener('click', showActivity);
             $('act-print').addEventListener('click', printShift);
             $('users-list').addEventListener('click', e => { const id = e.target.dataset.userActivity; if (id) openActivity(id); });
             $('print-short').addEventListener('click', printShortage);
-            document.querySelector('.tab-btn[data-tab="audit"]').addEventListener('click', loadAudit);
+            document.querySelectorAll('.rep-btn').forEach(b => b.addEventListener('click', () => showReport(b.dataset.rep)));
+            document.querySelector('.tab-btn[data-tab="reports"]').addEventListener('click', () => showReport(report));
+            ['sum-mode', 'sum-from', 'sum-to'].forEach(i => $(i).addEventListener('change', loadSummary));
+            $('print-monthly').addEventListener('click', () => {
+                const rows = [...$('monthly-table-body').rows].filter(r => r.cells.length === 3).map(r => [...r.cells].map(c => c.textContent.trim()));
+                printSheet('المنصرف خلال شهر ' + ($('monthly-picker').value || getCurrentMonthStr()), ['م', 'اسم الصنف', 'المنصرف'], rows);
+            });
             $('inv-table-body').addEventListener('change', e => {
                 const id = e.target.dataset.min, v = Number(e.target.value);
-                if (!id || !me.isAdmin) return;
+                if (!id || !can('setMin')) return;
                 if (e.target.value === '' || !(v >= 0)) return renderInventoryTable();
                 run(() => updateDoc(doc(colRef('items'), id), { [`mins.${current}`]: v }), 'تم حفظ الحد الأدنى');
             });
@@ -1582,6 +1676,21 @@
                     if (me.isAdmin) await recalcMonths([date.slice(0, 7)]);
                 }, 'تم حفظ حركة الرصيد');
                 if (ok) closeModal('balance-modal');
+            });
+
+            $('opening-form').addEventListener('submit', async e => {
+                e.preventDefault();
+                const item = state.items.find(x => x.id === $('op-item-id').value), v = Number($('op-qty').value);
+                if (!item || !can('opening') || $('op-qty').value === '' || !(v >= 0)) return;
+                const old = openingFor(item, current);
+                if (v === old) return closeModal('opening-modal');
+                const ok = await run(() => {
+                    const batch = writeBatch(db);
+                    batch.update(doc(colRef('items'), item.id), { [`openings.${current}`]: v });
+                    auditSet(batch, 'opening', 'item', item, { qty: v, was: old });
+                    return batch.commit();
+                }, 'تم حفظ الرصيد الافتتاحي');
+                if (ok) closeModal('opening-modal');
             });
 
             $('transfer-form').addEventListener('submit', async e => {
@@ -1630,14 +1739,21 @@
             $('open-add-item-modal').addEventListener('click', () => {
                 $('new-item-name').value = '';
                 $('new-item-opening').value = '0';
+                $('new-item-opening').disabled = !can('opening');
                 openModal('add-item-modal');
             });
             $('add-item-form').addEventListener('submit', async e => {
                 e.preventDefault();
                 const name = $('new-item-name').value.trim();
                 if (!name) return;
-                if (state.items.some(i => i.name === name)) return showToast('هذا الصنف موجود بالفعل', 'error');
-                const ok = await run(() => addDoc(colRef('items'), { name, openingBalance: current === 'er' ? Number($('new-item-opening').value || 0) : 0, openings: { [current]: Number($('new-item-opening').value || 0) }, order: state.items.length + 1, createdAt: new Date().toISOString() }), `تمت إضافة "${name}"`);
+                const existing = state.allItems.find(i => i.name === name);
+                if (existing && !hiddenIn(existing, current)) return showToast('هذا الصنف موجود بالفعل', 'error');
+                const opening = can('opening') ? Number($('new-item-opening').value || 0) : 0;
+                const ok = await run(() => existing
+                    // deleted from this pharmacy before: bring it back with its old balance
+                    ? updateDoc(doc(colRef('items'), existing.id), { [`hidden.${current}`]: false })
+                    : addDoc(colRef('items'), { name, openingBalance: current === 'er' ? opening : 0, openings: { [current]: opening }, order: state.allItems.length + 1, createdAt: new Date().toISOString() }),
+                    existing ? `رجّعنا "${name}" برصيده القديم` : `تمت إضافة "${name}"`);
                 if (ok) closeModal('add-item-modal');
             });
 
@@ -1692,7 +1808,7 @@
             $('export-json').addEventListener('click', () => run(async () => {
                 const all = await fetchRecords('0000-00-00', '9999-99-99');
                 const mine = list => me.isAdmin ? list : list.filter(r => pharmacyOf(r) === current);
-                downloadFile(JSON.stringify({ items: state.items, dispenseLogs: mine(all.logs), balanceTx: mine(all.tx) }, null, 2), `نسخة_احتياطية_${getTodayStr()}.json`, 'application/json');
+                downloadFile(JSON.stringify({ items: state.allItems, dispenseLogs: mine(all.logs), balanceTx: mine(all.tx) }, null, 2), `نسخة_احتياطية_${getTodayStr()}.json`, 'application/json');
             }));
             $('import-json').addEventListener('change', async e => {
                 const file = e.target.files[0];
