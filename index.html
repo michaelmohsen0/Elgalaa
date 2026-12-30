@@ -261,7 +261,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <h2 class="text-lg font-bold text-slate-800">سجل الصرف اليومي</h2>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="text" id="log-search" placeholder="بحث باسم الصنف أو الملاحظة..." class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <input type="search" id="log-search" name="log-filter" autocomplete="off" placeholder="بحث باسم الصنف أو الملاحظة..." class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                         <label class="text-xs font-semibold text-slate-600 flex items-center gap-1">الشهر <input type="month" id="log-month" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"></label>
                         <input type="date" id="log-date-filter" class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                         <button id="clear-log-filters" type="button" class="px-3 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors">مسح الفلتر</button>
@@ -2815,13 +2815,13 @@ document.body.insertAdjacentHTML('beforeend', `<div id="pf" class="hidden" style
 <button type="button" id="pf-x" class="border rounded-lg px-3">إغلاق</button><h3 class="font-bold">ملفي الشخصي (كله اختياري)</h3><img id="pf-img" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover"><input type="file" id="pf-photo" accept="image/*">
 <input id="pf-phone" inputmode="tel" placeholder="رقم الموبايل" class="w-full border rounded-lg p-2"><input id="pf-user" placeholder="يوزر جديد (يتنفذ بعد موافقة الأدمن)" class="w-full border rounded-lg p-2">
 <button type="button" id="pf-save" class="border rounded-lg px-3 py-1 font-bold">احفظ</button>
-<input type="password" id="pf-old" placeholder="الباسورد الحالي" class="w-full border rounded-lg p-2"><input type="password" id="pf-new" placeholder="الباسورد الجديد (6 على الأقل)" class="w-full border rounded-lg p-2"><button type="button" id="pf-pass" class="border rounded-lg px-3 py-1">غيّر الباسورد</button>
+<input type="text" autocomplete="off" id="pf-old" placeholder="الباسورد الحالي" class="w-full border rounded-lg p-2"><input type="text" autocomplete="new-password" id="pf-new" placeholder="الباسورد الجديد (6 على الأقل)" class="w-full border rounded-lg p-2"><button type="button" id="pf-pass" class="border rounded-lg px-3 py-1">غيّر الباسورد</button>
 <p id="pf-msg" class="font-bold text-sky-700"></p><div id="pf-mine" class="text-sm"></div></div></div>`);
 let photo = '';
 const msg = t => $('pf-msg').textContent = t;
 $('who').style.cursor = 'pointer';
 $('who').onclick = async () => {
-  $('pf').classList.remove('hidden'); msg(''); photo = ''; $('pf-phone').value = $('pf-user').value = ''; $('pf-img').removeAttribute('src'); $('pf-mine').innerHTML = '';
+  $('pf').classList.remove('hidden'); $('pf-old').type = $('pf-new').type = 'password'; msg(''); photo = ''; $('pf-phone').value = $('pf-user').value = ''; $('pf-img').removeAttribute('src'); $('pf-mine').innerHTML = '';
   try {
     const all = (await once(me.isAdmin ? colRef('profiles') : query(colRef('profiles'), where('uid', '==', me.uid)))).docs.map(d => d.data());
     const p = all.find(x => x.uid === me.uid);
@@ -2831,7 +2831,7 @@ $('who').onclick = async () => {
       + (me.isAdmin ? '<h4 class="font-bold">بيانات المستخدمين</h4>' + all.map(x => `<p>${x.photo ? `<img src="${esc(x.photo)}" alt="" style="width:36px;height:36px;border-radius:50%;display:inline"> ` : ''}${esc(x.name)}: ${esc(x.phone || '-')}${x.wantUsername ? ' | طالب يوزر: ' + esc(x.wantUsername) : ''}</p>`).join('') : '');
   } catch (e) { console.error(e); msg('تعذر تحميل البيانات'); }
 };
-$('pf-x').onclick = () => $('pf').classList.add('hidden');
+$('pf-x').onclick = () => { $('pf').classList.add('hidden'); $('pf-old').value = $('pf-new').value = ''; $('pf-old').type = $('pf-new').type = 'text'; };
 $('pf-photo').onchange = async () => { const f = $('pf-photo').files[0]; if (f) { photo = await shrink(f, 300); $('pf-img').src = photo; } };
 $('pf-save').onclick = async () => {
   try { await setDoc(doc(colRef('profiles'), me.uid), { uid: me.uid, name: me.name, photo, phone: $('pf-phone').value.trim(), wantUsername: $('pf-user').value.trim().toLowerCase() }); msg('اتحفظ'); }
