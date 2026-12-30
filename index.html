@@ -481,30 +481,35 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
         </section>
         <section id="tab-roster" class="tab-panel hidden space-y-3">
 <style>#tab-roster input,#tab-roster select{border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:#fff;max-width:100%}#tab-roster button{border:1px solid #cbd5e1;border-radius:8px;padding:5px 10px;margin:2px;background:#fff}#tab-roster .go{background:#2563eb;color:#fff;font-weight:700}#rs-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:460px;text-align:center}#rs-cal button{margin:0;padding:6px 0}#tab-roster table{border-collapse:collapse;width:100%;background:#fff;font-size:12px}#tab-roster td,#tab-roster th{border:1px solid #94a3b8;padding:3px 5px;text-align:center;white-space:pre-line}#tab-roster .wrap{overflow:auto;max-height:70vh}#tab-roster table{border-collapse:separate;border-spacing:0}#tab-roster tr:first-child th{position:sticky;top:0;background:#e0f2fe;z-index:2}#tab-roster tr>*:first-child{position:sticky;right:0;background:#f1f5f9;z-index:1;min-width:76px}#tab-roster table.two tr>*:nth-child(2){position:sticky;right:83px;background:#f1f5f9;z-index:1}#tab-roster table.two tr>*:first-child{width:76px;max-width:76px}#tab-roster tr:first-child>*:first-child,#tab-roster tr:first-child>*:nth-child(2){z-index:3}#tab-roster tr.f td:nth-child(-n+2){background:#c9d1d8}#tab-roster .on{outline:3px solid #0f172a;font-weight:800}.c-n{background:#f6a99a!important;color:#111}.c-h{background:#ffcf99!important;color:#111}.c-v{background:#d7c2f0!important;color:#111}.c-b{background:#b9e39b!important;color:#111}.c-o{background:#c9d1d8!important;color:#111}.c-w{background:#9fd8e8!important;color:#111}.c-l{background:#f7df6e!important;color:#111}.c-j{background:#f5b5d9!important;color:#111}.c-s{background:#ffffff!important;color:#111}#print-area td,#print-area th{-webkit-print-color-adjust:exact;print-color-adjust:exact}#tab-roster .key span{display:inline-block;padding:0 10px;margin:2px;border-radius:6px}</style>
-<label>الشهر <input type="month" id="rs-month" value="2027-01"></label>
+<label>الصيدلية <select id="rs-ph"></select></label> <label>السنة <select id="rs-year"><option>2026</option><option selected>2027</option><option>2028</option></select></label>
+<div id="rs-months" class="flex flex-wrap"></div><input type="hidden" id="rs-month" value="2027-01">
+<div id="rs-ctl" class="bg-white rounded-2xl p-3 border border-slate-200"><button type="button" id="rs-toggle"></button> <select id="rs-onewho"></select> <button type="button" id="rs-openone">افتحه للشخص ده بس</button><p id="rs-openlist" class="text-sm"></p></div>
 <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2">
-<h3 class="font-bold">١. بياناتك</h3>
+<h3 class="font-bold">١. بياناتك</h3><label id="rs-whobox">بسجل لـ <select id="rs-who"></select></label>
 <input id="rs-name" placeholder="الاسم ثلاثي"> <input id="rs-code" placeholder="الكود" title="بيتملي من اليوزر نيم وتقدر تغيره">
 <label>نوع شغلي <select id="rs-kind"><option value="n">نبطشيات</option><option value="r">أيام عادية</option></select></label>
 <div>أوف أسبوعي ثابت (اختياري): <span id="rs-offs"></span></div>
 <h3 class="font-bold">٢. النبطشية &nbsp; ٣. البدلات</h3><p id="rs-step" class="rounded-lg bg-sky-50 p-2 font-bold"></p>
-<p>اختار النوع وبعدين دوس على اليوم:</p><div id="rs-brush"></div>
+<p>دوس على أي يوم وهتظهرلك الاختيارات.</p><div id="rs-brush"></div>
 <div><select id="rs-count"><option value="0">البدلات: تلقائي</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
 <button type="button" id="rs-new">نبطشية تانية</button></div>
 <button type="button" id="rs-auto">اقترح البدلات</button>
+<div>نبطشيتك <select id="rs-type"><option value="v">متغيرة</option><option value="f">يوم ثابت</option></select> <span id="rs-fixbox"><select id="rs-fix"><option value="0">الأحد</option><option value="1">الاثنين</option><option value="2">الثلاثاء</option><option value="3">الأربعاء</option><option value="4">الخميس</option><option value="5">الجمعة</option><option value="6">السبت</option></select> <select id="rs-fixh"><option value="24">24 ساعة</option><option value="12">12 ساعة</option></select> <button type="button" id="rs-fixgo">حط نبطشيات الشهر</button></span></div>
+<div class="rounded-xl border border-sky-200 p-2">توزيع تلقائي (يوم النبطشية من فوق): يوم الأوف <select id="rs-woff"><option value="">من غير</option><option value="0">الأحد</option><option value="1">الاثنين</option><option value="2">الثلاثاء</option><option value="3">الأربعاء</option><option value="4">الخميس</option><option value="6">السبت</option></select> يوم الشغل العادي 6 ساعات <select id="rs-wwork"><option value="">من غير</option><option value="0">الأحد</option><option value="1">الاثنين</option><option value="2">الثلاثاء</option><option value="3">الأربعاء</option><option value="4">الخميس</option><option value="6">السبت</option></select> <button type="button" class="go" id="rs-wizard">اعمل الجدول ووزع البدلات</button></div>
+<button type="button" id="rs-default">جدول افتراضي</button><button type="button" id="rs-clearD">امسح كل النبطشيات وبدلاتها</button><button type="button" id="rs-clear">امسح كل الأيام</button>
 <div id="rs-duties"></div><div id="rs-cal"></div>
 <button type="button" class="go" id="rs-save">سجل</button><button type="button" id="rs-del">امسح تسجيلي</button>
 <div id="rs-sum" class="rounded-xl border border-slate-200 p-3 flex gap-2 flex-wrap key"></div>
 <p id="rs-msg" class="font-bold text-sky-700"></p></div>
 <div id="rs-all" class="space-y-3">
-<label id="rs-lockbox" class="hidden font-bold"><input type="checkbox" id="rs-lock"> قفل الشهر (محدش غيرك يعدل)</label>
+<button type="button" id="rs-defall">افتراضي لكل اللي لسه ما سجلوش</button>
 <div id="rs-alerts" class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm"></div>
-<details><summary>إعدادات الشهر والأشخاص</summary><input id="rs-title" class="w-full"><input id="rs-hol" class="w-full" placeholder="أيام الإجازات الرسمية: 7، 28"><div id="rs-picks"></div></details>
+<details><summary>إعدادات الشهر والأشخاص</summary><input id="rs-title" type="hidden"><input id="rs-hol" class="w-full" placeholder="أيام الإجازات الرسمية: 7، 28"><div id="rs-picks"></div><div id="rs-log" class="text-xs"></div></details>
 <label>شكل النبطشيات والبدلات <select id="rs-s1"><option value="a">أ: كل نبطشية جنب بدلاتها</option><option value="b">ب: سطر لكل نبطشية</option><option value="c">ج: ملخص لكل شخص</option></select></label>
 <div class="wrap"><table id="rs-t1"></table></div>
 <label>شكل جدول الأشغال <select id="rs-s2"><option value="a">أ: الأيام سطور</option><option value="b">ب: الأسماء سطور (رموز)</option><option value="c">ج: كشف يومي</option></select></label>
 <div class="wrap"><table id="rs-t2"></table></div>
-<button type="button" class="go" data-print="1">طباعة النبطشيات</button><button type="button" class="go" data-print="2">طباعة الأشغال</button><button type="button" id="rs-word">ملف وورد</button></div>
+<button type="button" class="go" data-print="1">طباعة النبطشيات</button><button type="button" class="go" data-print="2">طباعة الأشغال</button><button type="button" id="rs-word">ملف وورد</button><button type="button" id="rs-xls">ملف Excel</button></div>
 </section>
 <section id="tab-users" class="tab-panel hidden space-y-4">
             <button type="button" id="add-user-btn" class="bg-blue-600 text-white font-bold px-5 py-2.5 rounded-xl">+ إضافة مستخدم</button>
@@ -635,7 +640,9 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="audit">سجل التعديلات</label>
             <p class="text-xs font-bold text-slate-500 pt-1">التواصل</p>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="chat">الكتابة في الشات</label>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="roster">جدول الأشغال: التجميع والطباعة</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="rosterLock">جدول الأشغال: فتح وقفل الشهور</label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="rosterEdit">جدول الأشغال: يسجل عن غيره</label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="roster">جدول الأشغال: التجميع والطباعة</label>
 <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="um-perm" value="announce">نشر إعلان</label>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-100 text-sm font-semibold">إلغاء</button>
@@ -732,7 +739,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updatePassword, deleteUser, setPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, onSnapshot, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getDoc, getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, onSnapshot, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const DEFAULT_ITEMS = [
             "سنتو", "رومالكس", "زينول", "بريمبران", "فلادازول", "بيرفلجان", "ديكسا", "ضد", "سوليو", "سلفات",
@@ -779,7 +786,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             audit: 'سجل التعديلات',
             chat: 'الكتابة في الشات',
             announce: 'نشر إعلان',
-            roster: 'جدول الأشغال: التجميع والطباعة'
+            roster: 'جدول الأشغال: التجميع والطباعة', rosterLock: 'فتح وقفل شهور الجدول', rosterEdit: 'التسجيل عن الغير'
         };
         // accounts saved before a permission existed keep what they could already do
         const hasPerm = (perms, key) => {
@@ -1808,13 +1815,25 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
 
         const userError = message => Object.assign(new Error(message), { userMessage: message });
 
-        async function saveUser(id, data, password) {
+        const aliasRef = n => doc(db, 'artifacts', appId, 'aliases', n);
+async function emailOf(n) {
+try { const a = await getDoc(aliasRef(n)); if (a.exists()) return a.data().email; } catch (e) { console.warn(e); }
+return n + USER_DOMAIN;
+}
+async function saveUser(id, data, password) {
+const old = users.find(u => u.id === id)?.username;
+const renamed = id && old !== data.username;
+if (!id || renamed) {
+const taken = users.some(u => u.id !== id && u.username === data.username) || (await getDoc(aliasRef(data.username))).exists();
+if (taken) throw userError('اسم المستخدم مستخدم من قبل، اختر غيره');
+}
+const email = id ? await emailOf(old) : data.username + USER_DOMAIN;
             const profile = { name: data.name, username: data.username, active: data.active, perms: data.perms, pharmacies: data.pharmacies };
             if (!id) {
                 await withUserAccount(async sec => {
                     let cred;
                     try {
-                        cred = await createUserWithEmailAndPassword(sec, data.username + USER_DOMAIN, password);
+                        cred = await createUserWithEmailAndPassword(sec, email, password);
                     } catch (e) {
                         if (e.code === 'auth/email-already-in-use') throw userError('اسم المستخدم مستخدم من قبل، اختر غيره');
                         throw e;
@@ -1833,12 +1852,20 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             }
             if (password !== passwords[id]) {
                 await withUserAccount(async sec => {
-                    const cred = await signInWithEmailAndPassword(sec, data.username + USER_DOMAIN, passwords[id]);
+                    const cred = await signInWithEmailAndPassword(sec, email, passwords[id]);
                     await updatePassword(cred.user, password);
                 });
                 await setDoc(doc(secretCol(), id), { password });
             }
-            await setDoc(doc(userCol(), id), profile);
+            if (renamed) {
+const batch = writeBatch(db);
+batch.set(aliasRef(data.username), { email });
+batch.set(aliasRef(old), { email: '' });
+batch.set(doc(userCol(), id), profile);
+await batch.commit();
+return;
+}
+await setDoc(doc(userCol(), id), profile);
         }
 
         async function removeUser(user) {
@@ -1846,7 +1873,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             await deleteDoc(doc(userCol(), user.id));
             try {
                 await withUserAccount(async sec => {
-                    const cred = await signInWithEmailAndPassword(sec, user.username + USER_DOMAIN, passwords[user.id]);
+                    const cred = await signInWithEmailAndPassword(sec, await emailOf(user.username), passwords[user.id]);
                     await deleteUser(cred.user);
                 });
             } catch (e) { console.warn(e); }
@@ -1859,7 +1886,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             $('um-title').textContent = u ? 'تعديل مستخدم' : 'إضافة مستخدم';
             $('um-name').value = u?.name || '';
             $('um-username').value = u?.username || '';
-            $('um-username').disabled = !!u;
+            $('um-username').disabled = false;
             $('um-password').value = u ? (passwords[id] || '') : '';
             $('um-active').checked = u ? u.active : true;
             document.querySelectorAll('.um-perm').forEach(c => c.checked = u ? hasPerm(u.perms, c.value) : ['dispense', 'editToday', 'chat'].includes(c.value));
@@ -2100,7 +2127,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 const typed = $('login-email').value.trim().toLowerCase();
                 sessionStorage.setItem('welcome', '1');
                 try {
-                    await signInWithEmailAndPassword(auth, typed.includes('@') ? typed : typed + USER_DOMAIN, $('login-password').value);
+                    await signInWithEmailAndPassword(auth, typed.includes('@') ? typed : await emailOf(typed.toLowerCase()), $('login-password').value);
                 } catch (err) {
                     console.error(err);
                     $('login-error').textContent = 'تعذر الدخول. راجع اسم المستخدم وكلمة السر والاتصال.';
@@ -2366,43 +2393,95 @@ const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','�
 const latin=v=>String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const date=k=>new Date(k+'T00:00:00Z'), add=(k,n)=>{const d=date(k);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const short=k=>date(k).getUTCDate()+'/'+(date(k).getUTCMonth()+1), day=k=>date(k).getUTCDay();
-let brush='24', all=[], months={}, subs=[], key='', duties=[], cur=-1, offs=[6], leave={}, target=null, loaded='';
+let pick='', brush='24', all=[], months={}, subs=[], key='', duties=[], cur=-1, offs=[6], leave={}, target=null, loaded='';
 const month=()=>$('rs-month').value, say=t=>$('rs-msg').textContent=t;
 const cfg=()=>months[month()]||{};
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const myPh=()=>me.isAdmin?Object.keys(PHARMACIES):(me.pharmacies?.length?me.pharmacies:['er']);
+const ph=()=>$('rs-ph').value||myPh()[0];
+const ctl=()=>me.isAdmin||can('rosterLock'), helper=()=>me.isAdmin||can('rosterEdit');
+const writable=(uid=owner())=>me.isAdmin||!!cfg().open||(cfg().openFor||[]).includes(uid);
+const carried=(uid=owner())=>new Set(all.filter(a=>a.uid===uid&&a.month!==month()&&(a.ph||'er')===ph()).flatMap(a=>a.duties.flatMap(x=>x.rests)).filter(k=>k.startsWith(month())));
+const docId=uid=>month()+'_'+uid+(ph()==='er'?'':'_'+ph());
+// أحدث تسجيل لكل شخص في الصيدلية قبل الشهر المختار
+const latest=()=>new Map(all.filter(a=>(a.ph||'er')===ph()&&a.month<month()).sort((a,b)=>a.month.localeCompare(b.month)).map(a=>[a.uid,a]));
+const known=()=>{const m=new Map([...latest(),...people().map(p=>[p.uid,p])]);const r=new Map([...m].map(([u,p])=>[u,p.name]));if(me.isAdmin)users.filter(u=>u.active&&(u.pharmacies||['er']).includes(ph())).forEach(u=>r.has(u.id)||r.set(u.id,u.name));return r};
+// نمط الشيفت من يناير 2027: كود الصيدلي -> [يوم النبطشية، أيام البدل بعدها]
+const SEED={215:[5,3,4,5,6],1624:[5,2,3,4,5],184:[6,4,5,11],190:[6,3,4,5],1579:[0,3,4,8],1570:[0,2,3,4],1562:[1,3,5,6],1613:[1,3,5,6],1590:[2,4,5,6],1689:[2,1,5,6],1252:[3,3,4,5],238:[3,4,5,6],214:[4,2,3,4],1623:[4,2,4,6]};
+const gap=(a,b)=>Math.round((date(b)-date(a))/864e5);
+function pattern(uid){
+  const p=latest().get(uid);
+  if(p){
+    const d=p.duties.filter(x=>x.h!==6); if(!d.length&&!p.off?.length)return null;
+    const n=Array(7).fill(0);d.forEach(x=>n[day(x.d)]++);
+    const w=d.length?n.indexOf(Math.max(...n)):null, best=d.filter(x=>day(x.d)===w).sort((a,b)=>b.rests.length-a.rests.length)[0];
+    const o=Array(7).fill(0);Object.entries(p.leave||{}).forEach(([k,v])=>v==='أوف'&&o[day(k)]++);
+    return {w,h:best?.h||24,gaps:best?best.rests.map(r=>gap(best.d,r)):[],off:p.off||[],offDays:o.flatMap((c,i)=>c>1?[i]:[]),p};
+  }
+  const code=(uid===me.uid?me.username:users.find(u=>u.id===uid)?.username)||'', s=SEED[code];
+  return s?{w:s[0],h:24,gaps:s.slice(1),off:[],offDays:[]}:null;
+}
+function fill(w,h,gaps,off,lv){
+  const out=[], old=carried(), busy=k=>old.has(k)||lv[k]||out.some(x=>x.d===k||x.rests.includes(k));
+  for(let k=month()+'-01';w!==null&&k.startsWith(month());k=add(k,1))if(day(k)===w&&!lv[k])out.push({d:k,h,c:0,rests:[]});
+  if(gaps)out.forEach(x=>{for(let i=0;x.rests.length<need(x)&&i<20;i++){let k=add(x.d,gaps[i]??(gaps.at(-1)||0)+i);for(let g=0;g<20&&(isOff(k,off)||busy(k));g++)k=add(k,1);if(!busy(k))x.rests.push(k)}x.rests.sort()});
+  return out;
+}
+function fromPattern(t){
+  const lv={};for(let k=month()+'-01';k.startsWith(month());k=add(k,1))if(t.offDays.includes(day(k)))lv[k]='أوف';
+  return {leave:lv,duties:fill(t.w,t.h,t.gaps,t.off,lv),off:t.off};
+}
+function panel(){
+  if(!$('rs-ph').options.length||$('rs-ph').options.length!==myPh().length)$('rs-ph').innerHTML=myPh().map(k=>`<option value="${k}">${PHARMACIES[k]}</option>`).join('');
+  $('rs-months').innerHTML=MN.map((n,i)=>{const k=$('rs-year').value+'-'+String(i+1).padStart(2,'0'),o=months[k]?.open;return `<button type="button" data-m="${k}" class="${o?'c-b':'c-o'} ${k===month()?'on':''}">${n} ${o?'مفتوح':'مقفول'}</button>`}).join('');
+  $('rs-ctl').classList.toggle('hidden',!ctl()); $('rs-whobox').classList.toggle('hidden',!helper()); $('rs-defall').classList.toggle('hidden',!helper());
+  const list=[...known()], opt=sel=>list.map(([u,n])=>`<option value="${esc(u)}" ${u===sel?'selected':''}>${esc(n)}</option>`).join('');
+  const one=$('rs-onewho').value; $('rs-onewho').innerHTML=opt(one);
+  $('rs-who').innerHTML=`<option value="${me.uid}">نفسي</option>`+opt(owner());
+  $('rs-toggle').textContent=cfg().open?'اقفل الشهر':'افتح الشهر للكل';
+  $('rs-openlist').textContent=(cfg().openFor||[]).length?'مفتوح استثناءً لـ: '+cfg().openFor.map(u=>known().get(u)||u).join('، '):'';
+}
+
 const official=k=>(latin($('rs-hol').value).match(/\d+/g)||[]).some(n=>k===month()+'-'+n.padStart(2,'0'));
 const isOff=(k,o)=>day(k)===5||official(k)||o.includes(day(k));
 const need=x=>x.c||(x.h===6?1:x.h===12?(day(x.d)===5||official(x.d)?2:1):day(x.d)===5||official(x.d)?4:3);
 const owner=()=>target||me.uid;
-const people=()=>all.filter(p=>p.month===month()).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+const people=()=>all.filter(p=>p.month===month()&&(p.ph||'er')===ph()).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
 const sel=n=>people().filter(p=>!(cfg()['hide'+n]||[]).includes(p.uid));
 function load(p){
   $('rs-name').value=p?.name??(target?'':me.name); let kept='';try{if(!target)kept=localStorage.getItem('rs-code_'+me.uid)||''}catch{}
   $('rs-code').value=p?.code||kept||(target?users.find(u=>u.id===target)?.username:me.username)||'';
   offs=[...(p?.off||[])]; $('rs-kind').value=p?.kind||'n'; leave={...(p?.leave||{})}; cur=-1;
-  duties=(p?.duties||[]).map(x=>({...x,rests:[...x.rests]})); form();
+  duties=(p?.duties||[]).map(x=>({...x,rests:[...x.rests]}));
+  const last=p||latest().get(owner()); $('rs-type').value=last?.type||'v'; $('rs-fix').value=last?.fix??'0'; $('rs-fixh').value=last?.fixh||'24'; form();
 }
 function suggest(){
-  const used=k=>leave[k]||duties.some(x=>x.d===k||x.rests.includes(k));
+  const used=k=>carried().has(k)||leave[k]||duties.some(x=>x.d===k||x.rests.includes(k));
   duties.forEach(x=>{for(let k=add(x.d,1),g=0;x.rests.length<need(x)&&g<60;k=add(k,1),g++)if(!isOff(k,offs)&&!used(k))x.rests.push(k);x.rests.sort()});
 }
 const BR=[['24','نبطشية 24 ساعة','n'],['12','نبطشية 12 ساعة','h'],['6','أوفر لاب 6 ساعات','v'],['b','بدل','b'],['أوف','أوف','w'],['اعتيادي','اعتيادي','l'],['إجازة','إجازة','j'],['شغل','شغل عادي','s'],['x','مسح اليوم','s']];
 const LC={'أوف':'w','اعتيادي':'l','إجازة':'j','شغل':'s'}, HC={24:'n',12:'h',6:'v'};
 function form(){
   const x=duties[cur], left=x?need(x)-x.rests.length:0;
-  const frozen=!!cfg().locked&&!me.isAdmin;
+  const frozen=!writable();
+  ['rs-fixgo','rs-default','rs-clear','rs-clearD'].forEach(i=>$(i).disabled=frozen); $('rs-fixbox').classList.toggle('hidden',$('rs-type').value!=='f');
   $('rs-save').disabled=$('rs-del').disabled=frozen; $('rs-save').style.opacity=frozen?.5:1;
   $('rs-step').textContent=frozen?'الشهر ده اتقفل، التعديل عند الأدمن بس.':left>0?`فاضلك ${left} بدل عن يوم ${short(x.d)}`:'اختار النوع ودوس على اليوم.';
   const reg=$('rs-kind').value==='r';
   if(reg&&(brush==='24'||brush==='12'))brush='أوف';
-  $('rs-brush').innerHTML=BR.filter(a=>!(reg&&(a[0]==='24'||a[0]==='12'))).map(a=>`<button type="button" data-br="${a[0]}" class="c-${a[2]} ${brush===a[0]?'on':''}">${a[1]}</button>`).join('');
+  $('rs-brush').className=pick&&!frozen?'rounded-xl border-2 border-sky-600 p-2 bg-white':'hidden';
+  $('rs-brush').style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:40;text-align:center';
+  $('rs-brush').innerHTML=BR.filter(a=>!(reg&&(a[0]==='24'||a[0]==='12'))).map(a=>`<button type="button" data-br="${a[0]}" class="c-${a[2]}">${a[1]}</button>`).join('');
+  if(pick)$('rs-brush').insertAdjacentHTML('afterbegin',`<p class="font-bold">${WD[day(pick)]} ${short(pick)}</p>`);
+  $('rs-brush').insertAdjacentHTML('beforeend','<button type="button" data-br="close">إغلاق</button>');
   const count=v=>Object.values(leave).filter(a=>a===v).length;
-  $('rs-sum').innerHTML=[['n','نبطشيات',duties.filter(x=>x.h!==6).length],['v','أوفر لاب',duties.filter(x=>x.h===6).length],['b','بدلات',duties.flatMap(x=>x.rests).length],['w','أوف',count('أوف')],['l','اعتيادي',count('اعتيادي')],['j','إجازة',count('إجازة')]].map(a=>`<span class="c-${a[0]}">${a[1]}: <b>${a[2]}</b></span>`).join('');
+  $('rs-sum').innerHTML=[['n','نبطشيات',duties.filter(x=>x.h!==6).length],['v','أوفر لاب',duties.filter(x=>x.h===6).length],['b','بدلات',duties.flatMap(x=>x.rests).length],['w','أوف',count('أوف')],['l','اعتيادي',count('اعتيادي')],['j','إجازة',count('إجازة')],['l','اعتيادي في السنة',all.filter(a=>a.uid===owner()&&a.month.slice(0,4)===month().slice(0,4)&&a.month!==month()).flatMap(a=>Object.values(a.leave||{})).filter(v=>v==='اعتيادي').length+count('اعتيادي')]].map(a=>`<span class="c-${a[0]}">${a[1]}: <b>${a[2]}</b></span>`).join('');
   $('rs-offs').innerHTML=WD.map((w,i)=>i===5?'':`<label class="inline-block mx-1"><input type="checkbox" value="${i}" ${offs.includes(i)?'checked':''}> ${w}</label>`).join('');
   $('rs-duties').innerHTML=duties.map((x,i)=>`<button type="button" data-i="${i}" class="c-${HC[x.h]} ${i===cur?'on':''}">${short(x.d)}: ${x.rests.length}/${need(x)} (${x.rests.map(short).join('، ')})</button>`).join('');
   const first=month()+'-01'; let k=add(first,-12); k=add(k,-((day(k)+1)%7));
   let h=['س','ح','ن','ث','ر','خ','ج'].map(w=>'<b>'+w+'</b>').join('');
   for(const end=add(first,43);k<end;k=add(k,1)){
-    const du=duties.find(x=>x.d===k), c='c-'+(du?HC[du.h]:duties.some(x=>x.rests.includes(k))?'b':leave[k]?LC[leave[k]]:isOff(k,offs)?'o':'s');
+    const du=duties.find(x=>x.d===k), c='c-'+(du?HC[du.h]:duties.some(x=>x.rests.includes(k))||carried().has(k)?'b':leave[k]?LC[leave[k]]:isOff(k,offs)?'o':'s');
     h+=`<button type="button" data-k="${k}" class="${c}" style="${k.startsWith(month())?'':'opacity:.55'}">${short(k)}</button>`;
   }
   $('rs-cal').innerHTML=h;
@@ -2427,14 +2506,14 @@ function rows2(){
   const ps=sel(2), st=$('rs-s2').value, names=ps.map(p=>'د. '+p.name.split(' ')[0]), days=[];
   for(let k=month()+'-01';k.startsWith(month());k=add(k,1))days.push(k);
   const cell=(p,k)=>{const n=p.name.split(' ')[0],x=p.duties.find(x=>x.d===k),L=p.leave?.[k];
-    return x?n+(x.h===6?' +6':x.h===12?' (12)':'*'):p.duties.some(x=>x.rests.includes(k))?'راحة':L?(L==='شغل'?n:L):isOff(k,p.off)?'///':n};
+    return x?n+(x.h===6?' +6':x.h===12?' (12)':'*'):p.duties.some(x=>x.rests.includes(k))||carried(p.uid).has(k)?'راحة':L?(L==='شغل'?n:L):isOff(k,p.off)?'///':n};
   const code=c=>({'راحة':'ر','///':'/','أوف':'أ','اعتيادي':'ع','إجازة':'إ'}[c]||(c.endsWith('*')?'ن':c.endsWith('(12)')?'12':c.endsWith('+6')?'+6':'ح'));
   if(st==='b')return [['الاسم',...days.map((k,i)=>String(i+1))],...ps.map((p,i)=>[names[i],...days.map(k=>code(cell(p,k)))])];
   if(st==='c')return [['اليوم','التاريخ','حضور','نبطشية','راحة','اعتيادي / إجازة','أوف'],...days.map(k=>[WD[day(k)],short(k),...[['ح','+6'],['ن','12','+6'],['ر'],['ع','إ'],['أ','/']].map(t=>names.filter((n,i)=>t.includes(code(cell(ps[i],k)))).join('\n'))])];
   return [['اليوم','التاريخ',...names],...days.map(k=>[WD[day(k)],short(k),...ps.map(p=>cell(p,k))])];
 }
 const html=rows=>rows.map((r,i)=>`<tr class="${i&&(r[0]==='الجمعة'||official(month()+'-'+String(r[1]).split('/')[0].padStart(2,'0'))&&String(r[1]).includes('/'))?'f':''}">`+r.map((c,j)=>`<${i?'td':'th'} class="${i?cls(c,rows[0][j]):''}">${esc(c)}</${i?'td':'th'}>`).join('')+'</tr>').join('');
-const heading=n=>n===1?($('rs-title').value):'جدول تشغيل صيدلية الطوارئ - '+month();
+const heading=n=>`${n===1?'جدول نبطشيات وبدلات':'جدول أشغال'} صيدلية ${PHARMACIES[ph()]} لشهر ${MN[+month().slice(5)-1]} عام ${month().slice(0,4)}`;
 const sheet=n=>`<div style="text-align:center;font-weight:700"><img src="${new URL('icon-192.png',location.href).href}" width="60" height="60" alt=""><br>${esc(heading(n))}</div><table dir="rtl" border="1" style="border-collapse:collapse;width:100%">${html(n===1?rows1():rows2())}</table>`+(n===1?'<p style="text-align:center;font-weight:700">مدير قسم الصيادلة &emsp;&emsp;&emsp;&emsp;&emsp; مدير عام المستشفى</p>':'');
 function tables(){
   $('rs-all').classList.toggle('hidden',!can('roster'));
@@ -2445,12 +2524,12 @@ function tables(){
     const gone=ps.filter(p=>(p.leave?.[k]&&p.leave[k]!=='شغل')||p.duties.some(x=>x.rests.includes(k))).length;
     if(!isOff(k,[])&&gone*2>ps.length)notes.push(short(k)+`: ${gone} من ${ps.length} مش موجودين`);
   }
-  const missing=users.filter(u=>u.active&&!ps.some(p=>p.uid===u.id)).map(u=>u.name);
+  const missing=users.filter(u=>u.active&&(u.pharmacies||['er']).includes(ph())&&!ps.some(p=>p.uid===u.id)).map(u=>u.name);
   $('rs-alerts').innerHTML=(me.isAdmin?`<p><b>سجلوا:</b> ${esc(ps.map(p=>p.name).join('، ')||'محدش')}</p><p><b>لسه:</b> ${esc(missing.join('، ')||'محدش')}</p>`:'')+`<details><summary><b>تنبيهات التغطية (${notes.length})</b></summary>${notes.map(esc).join('<br>')}</details>`;
-  $('rs-lockbox').classList.toggle('hidden',!me.isAdmin); $('rs-lock').checked=!!cfg().locked;
+ 
   $('rs-t2').classList.toggle('two',$('rs-s2').value!=='b');
   $('rs-picks').innerHTML=[1,2].map(n=>`<p>الجدول ${n}: `+people().map(p=>`<span class="inline-block mx-1"><input type="checkbox" data-n="${n}" value="${esc(p.uid)}" ${(cfg()['hide'+n]||[]).includes(p.uid)?'':'checked'}> ${esc(p.name)}${me.isAdmin?` <button type="button" data-edit="${esc(p.uid)}">تعديل</button>`:''}</span>`).join('')+'</p>').join('');
-  $('rs-t1').innerHTML=html(rows1()); $('rs-t2').innerHTML=html(rows2());
+  $('rs-t1').innerHTML=`<caption class="font-bold">${heading(1)}</caption>`+html(rows1()); $('rs-t2').innerHTML=`<caption class="font-bold">${heading(2)}</caption>`+html(rows2());
 }
 function settings(){
   const c=cfg();
@@ -2459,37 +2538,91 @@ function settings(){
 }
 // load the form only when the stored entry really changes, so unsaved picks survive other people's saves
 function draw(){
-  const p=people().find(p=>p.uid===owner()), sig=month()+owner()+JSON.stringify(p||null);
+  panel();
+  const p=people().find(p=>p.uid===owner()), sig=month()+ph()+owner()+JSON.stringify(p||null);
   settings(); if(sig!==loaded){loaded=sig;load(p)}else form(); tables();
 }
 window.rosterTables=()=>{if(key)tables()};
 window.rosterSync=()=>{
-  const k=me.uid+can('roster'); if(k===key)return; key=k;
+  const k=me.uid+can('roster')+can('rosterEdit')+can('rosterLock'); if(k===key)return; key=k;
   subs.forEach(u=>u()); all=[];
   const fail=e=>{console.error(e);say('تعذر قراءة الجدول. اتأكد إن قواعد Firestore الجديدة اتنشرت.')};
-  subs=[onSnapshot(can('roster')?colRef('roster'):query(colRef('roster'),where('uid','==',me.uid)),s=>{all=s.docs.map(d=>d.data());draw()},fail),
+  subs=[onSnapshot(can('roster')||can('rosterEdit')?colRef('roster'):query(colRef('roster'),where('uid','==',me.uid)),s=>{all=s.docs.map(d=>d.data());draw()},fail),
     onSnapshot(colRef('rosterMonths'),s=>{months=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));draw()},fail),
     onSnapshot(query(colRef('rosterDuty'),where('days','array-contains',new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'}))),s=>{
       $('rs-today').textContent='نبطشي النهارده: '+s.docs.map(d=>d.data().name).join('، '); $('rs-today').classList.toggle('hidden',s.empty)},console.warn)];
+  if(me.isAdmin)subs.push(onSnapshot(colRef('rosterLog'),s=>{$('rs-log').innerHTML='<b>آخر التعديلات</b><br>'+s.docs.map(d=>d.data()).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0)).slice(0,30).map(l=>esc(`${l.byName} سجل جدول ${l.name} (${l.month}) - ${l.at?.toDate().toLocaleString('ar-EG')||''}`)).join('<br>')},fail));
   unsubscribers.push(...subs); draw();
 };
 const saveCfg=async patch=>{try{await setDoc(doc(colRef('rosterMonths'),month()),patch,{merge:true})}catch(e){say('الإعدادات ما اتحفظتش.')}};
-$('rs-month').onchange=()=>{if(month()){target=null;draw()}};
+$('rs-months').onclick=e=>{const k=e.target.dataset.m;if(k){$('rs-month').value=k;target=null;draw()}};
+$('rs-year').onchange=panel;
+$('rs-ph').onchange=()=>{target=null;draw()};
+$('rs-who').onchange=()=>{const u=$('rs-who').value;target=u===me.uid?null:u;draw()};
+$('rs-toggle').onclick=()=>{
+  if(cfg().open){
+    const bad=people().filter(p=>p.duties.some(x=>x.rests.length!==need(x))).map(p=>p.name);
+    if(bad.length&&!confirm('بدلاتهم ناقصة أو زيادة: '+bad.join('، ')+'\nتقفل برضه؟'))return;
+  }
+  saveCfg({open:!cfg().open,openFor:[]});
+};
+$('rs-wizard').onclick=()=>{
+  if($('rs-kind').value==='r')return say('التوزيع ده لأصحاب النبطشيات بس.');
+  const w=+$('rs-fix').value, lv={};
+  for(const [k,v] of Object.entries(leave))if(v==='اعتيادي'||v==='إجازة')lv[k]=v;
+  for(let k=month()+'-01';k.startsWith(month());k=add(k,1)){
+    if(day(k)===w||day(k)===5||official(k))continue;
+    if(String(day(k))===$('rs-woff').value)lv[k]=lv[k]||'أوف';
+    if(String(day(k))===$('rs-wwork').value)lv[k]=lv[k]||'شغل';
+  }
+  offs=[];leave=lv;duties=fill(w,+$('rs-fixh').value,[1],[],lv);$('rs-type').value='f';cur=-1;pick='';form();
+  say('اتوزع. دوس على أي يوم لو عايز تعدله، وبعدين "سجل".');
+};
+$('rs-xls').onclick=()=>{
+  if(!can('roster'))return;
+  const page='<html><head><meta charset="utf-8"><style>td,th{border:1px solid #000;text-align:center}</style></head><body dir="rtl">'+[1,2].map(sheet).join('<br>')+'</body></html>';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',page.replace(/<img[^>]*>/g,'')],{type:'application/vnd.ms-excel'}));a.download='jadwal-'+month()+'.xls';a.click();
+};
+$('rs-openone').onclick=()=>{const u=$('rs-onewho').value;if(u)saveCfg({open:false,openFor:[...new Set([...(cfg().openFor||[]),u])]})};
+$('rs-type').onchange=form;
+$('rs-fixgo').onclick=()=>{duties=fill(+$('rs-fix').value,+$('rs-fixh').value,null,offs,leave);cur=duties.length?0:-1;brush='b';form();say('اختار بدلات كل نبطشية، أو دوس "اقترح البدلات".')};
+$('rs-clearD').onclick=()=>{duties=[];cur=-1;brush='24';form();say('اتمسحت، دوس "سجل" عشان تتحفظ.')};
+$('rs-clear').onclick=()=>{duties=[];leave={};cur=-1;brush='24';form();say('اتمسحت، دوس "سجل" عشان تتحفظ.')};
+$('rs-default').onclick=()=>{const t=pattern(owner());if(!t)return say('لسه مفيش شيفت سابق معروف ليك، سجل أول شهر بإيدك.');const d=fromPattern(t);duties=d.duties;leave=d.leave;offs=[...d.off];if(t.w!==null){$('rs-type').value='f';$('rs-fix').value=t.w;$('rs-fixh').value=t.h}cur=-1;form();say('ده جدول مقترح، راجعه وبعدين دوس "سجل".')};
+$('rs-defall').onclick=async()=>{
+  const done=new Set(people().map(p=>p.uid)), todo=[...known()].filter(([u])=>!done.has(u)&&writable(u)&&pattern(u));
+  if(!todo.length||!confirm(`هيتعمل جدول افتراضي لـ ${todo.length}. تكمل؟`))return;
+  try{for(const [uid,name] of todo){const t=pattern(uid),d=fromPattern(t),code=t.p?.code||users.find(u=>u.id===uid)?.username||'';await write(uid,{name,code,kind:t.p?.kind||'n',type:t.w===null?'v':'f',fix:String(t.w??0),fixh:String(t.h),...d})}say('اتعمل، راجع الأسماء في الجدول.')}catch(e){console.error(e);say('فيه تسجيلات ما اتحفظتش.')}
+};
+async function write(uid,data){
+  const id=docId(uid), batch=writeBatch(db), list=[...data.duties].sort((a,b)=>a.d.localeCompare(b.d));
+  batch.set(doc(colRef('roster'),id),{...data,uid,ph:ph(),month:month(),duties:list,at:serverTimestamp()});
+  batch.set(doc(colRef('rosterDuty'),id),{uid,month:month(),name:data.name,days:list.filter(x=>x.h!==6).map(x=>x.d)});
+  batch.set(doc(colRef('rosterLog')),{uid,name:data.name,month:month(),byUid:me.uid,byName:me.name,at:serverTimestamp()});
+  await batch.commit();
+}
 $('rs-title').onchange=()=>saveCfg({title:$('rs-title').value});
 $('rs-hol').onchange=()=>saveCfg({holidays:$('rs-hol').value});
 $('rs-picks').onchange=e=>{const c=e.target,f='hide'+c.dataset.n,set=new Set(cfg()[f]||[]);set[c.checked?'delete':'add'](c.value);saveCfg({[f]:[...set]})};
 $('rs-picks').onclick=e=>{const u=e.target.dataset.edit;if(!u)return;target=u===me.uid?null:u;draw();say('بتعدل تسجيل: '+$('rs-name').value)};
-$('rs-lock').onchange=()=>saveCfg({locked:$('rs-lock').checked});
 $('rs-auto').onclick=()=>{suggest();form()};
 $('rs-s1').onchange=$('rs-s2').onchange=tables;
 $('rs-offs').onchange=()=>{offs=[...$('rs-offs').querySelectorAll(':checked')].map(c=>+c.value);form()};
 $('rs-count').onchange=()=>{const x=duties[cur];if(x){x.c=+$('rs-count').value;x.rests=x.rests.slice(0,need(x));form()}};
 $('rs-new').onclick=()=>{cur=-1;brush=$('rs-kind').value==='r'?'6':'24';form();say('دوس على يوم النبطشية الجديدة.')};
 $('rs-duties').onclick=e=>{const i=e.target.dataset.i;if(i){cur=+i;form()}};
-$('rs-brush').onclick=e=>{const b=e.target.dataset.br;if(b){brush=b;form()}};
+$('rs-brush').onclick=e=>{
+  const b=e.target.dataset.br;if(!b)return;
+  if(b!=='close'){
+    brush=b;
+    if(b==='b'){const open=x=>x.rests.length<need(x);if(!duties[cur]||!open(duties[cur]))cur=duties.findIndex(open)}
+    apply(pick);
+  }
+  pick='';form();
+};
+$('rs-cal').onclick=e=>{const k=e.target.dataset.k;if(k){pick=k;say('');form()}};
 $('rs-kind').onchange=form;
-$('rs-cal').onclick=e=>{
-  const k=e.target.dataset.k;if(!k)return;say('');
+function apply(k){
   const di=duties.findIndex(x=>x.d===k), r=duties.find(x=>x.rests.includes(k)), x=duties[cur];
   const had=di>=0?String(duties[di].h):r?'b':leave[k]||'', special=day(k)===5||official(k);
   if(brush==='b'&&had!=='b'){
@@ -2514,17 +2647,14 @@ $('rs-save').onclick=async()=>{
   if(name.split(' ').length<3)return say('اكتب الاسم ثلاثي.');
   if(!code)return say('اكتب الكود.');
   try{
-    const id=month()+'_'+uid, batch=writeBatch(db);
-    batch.set(doc(colRef('roster'),id),{uid,month:month(),name,code,off:offs,kind:$('rs-kind').value,leave,duties:[...duties].sort((a,b)=>a.d.localeCompare(b.d)),at:serverTimestamp()});
-    batch.set(doc(colRef('rosterDuty'),id),{uid,month:month(),name,days:duties.filter(x=>x.h!==6).map(x=>x.d)});
-    await batch.commit();
+    await write(uid,{name,code,off:offs,kind:$('rs-kind').value,type:$('rs-type').value,fix:$('rs-fix').value,fixh:$('rs-fixh').value,leave,duties});
     if(!target)try{code===(me.username||'')?localStorage.removeItem('rs-code_'+me.uid):localStorage.setItem('rs-code_'+me.uid,code)}catch{}
     say('اتسجل ✓'+(duties.some(x=>x.rests.length<need(x))?' (لسه فيه بدلات ناقصة)':''));
   }catch(e){console.error(e);say('ما اتسجلش.')}
 };
 $('rs-del').onclick=async()=>{
   if(!confirm('تمسح التسجيل ده للشهر ده؟'))return;
-  try{const id=month()+'_'+owner(), batch=writeBatch(db);batch.delete(doc(colRef('roster'),id));batch.delete(doc(colRef('rosterDuty'),id));await batch.commit();say('اتمسح.')}catch(e){say('ما اتمسحش.')}
+  try{const id=docId(owner()), batch=writeBatch(db);batch.delete(doc(colRef('roster'),id));batch.delete(doc(colRef('rosterDuty'),id));await batch.commit();say('اتمسح.')}catch(e){say('ما اتمسحش.')}
 };
 document.querySelectorAll('#rs-all [data-print]').forEach(b=>b.onclick=async()=>{
   if(!can('roster'))return;
