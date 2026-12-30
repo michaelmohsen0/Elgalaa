@@ -461,7 +461,8 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
                 <h2 class="text-lg font-bold text-slate-800 mb-3">التصدير والنسخ الاحتياطي</h2>
                 <div class="flex flex-wrap gap-3">
-                    <button id="export-log-csv" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors flex items-center gap-2">
+                    <select id="yr-pick" class="border rounded-xl px-3"></select> <button type="button" id="yr-report" class="px-4 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-bold">التقرير السنوي المجمع</button>
+<button id="export-log-csv" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                         تصدير سجل الصرف (CSV/Excel)
                     </button>
@@ -1224,8 +1225,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             let n = 0;
             $('log-table-body').innerHTML = shown.map(d => {
                 const count = new Set(viewed('logs').filter(e => e.date === d).map(e => e.itemName)).size;
-                return `<tr><td colspan="7" class="px-4 py-2 text-sm"><button type="button" data-book="${esc(d)}" class="border rounded-lg px-3 py-1">📷 ارفع صورة الدفتر</button> <button type="button" data-view="${esc(d)}" class="border rounded-lg px-3 py-1">عرض الصور</button><div></div></td></tr>
-<tr class="bg-sky-100 font-bold"><td colspan="7" class="px-4 py-2">إجمالي الأصناف المنصرفة يوم ${esc(d)}: ${count} صنف</td></tr>` + rows.filter(e => e.date === d).map(e => { const i = n++; return `
+                return `<tr class="bg-sky-100 font-bold"><td colspan="6" class="px-4 py-2">إجمالي الأصناف المنصرفة يوم ${esc(d)}: ${count} صنف</td><td class="px-4 py-2 text-center whitespace-nowrap"><button type="button" data-book="${esc(d)}" class="bg-white border rounded-lg px-2.5 py-1 text-xs font-bold">📷 ارفع صورة</button> <button type="button" data-view="${esc(d)}" class="bg-white border rounded-lg px-2.5 py-1 text-xs font-bold">عرض الصور</button></td></tr><tr><td colspan="7"><div data-box="${esc(d)}"></div></td></tr>` + rows.filter(e => e.date === d).map(e => { const i = n++; return `
                 <tr class="hover:bg-slate-50">
                     <td class="px-4 py-3 text-slate-400">${i + 1}</td>
                     <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${esc(e.date)}</td>
@@ -2558,12 +2558,13 @@ function settings(){
 }
 // load the form only when the stored entry really changes, so unsaved picks survive other people's saves
 function news(){
-  const list=me.isAdmin?[]:Object.keys(months).filter(m=>(months[m].open||(months[m].openFor||[]).includes(me.uid))&&!all.some(a=>a.uid===me.uid&&a.month===m)).sort();
+  const list=me.isAdmin?[]:Object.keys(months).filter(m=>(months[m].open||(months[m].openFor||[]).includes(me.uid))&&!all.some(a=>a.uid===me.uid&&a.month===m)&&(!(can('roster')||can('rosterEdit'))||(m>=from()&&m<=month()))).sort();
   $('rs-news').classList.toggle('hidden',!list.length);
   $('rs-news').textContent=list.length?'جدول '+list.map(m=>MN[+m.slice(5)-1]+' '+m.slice(0,4)).join(' و')+' مفتوح، دوس هنا وسجل أيامك':'';
   $('rs-news').onclick=()=>{$('rs-month').value=list[0];$('rs-year').value=list[0].slice(0,4);target=null;draw();document.querySelector('[data-tab="roster"]').click()};
 }
 function draw(){
+  if(key&&key!==keyNow()){window.rosterSync();return}
   news();
   panel();
   const p=people().find(p=>p.uid===owner()), sig=month()+ph()+owner()+JSON.stringify(p||null);
@@ -2587,6 +2588,8 @@ function view(){
 }
 $('rs-tabs').onclick=e=>{const v=e.target.dataset.v;if(v){mode=v;say('');view()}};
 let dutyDocs=[];
+const keyNow=()=>me.uid+can('roster')+can('rosterEdit')+can('rosterLock')+month();
+const from=()=>(+month().slice(0,4)-1)+'-12';
 const gsay=t=>$('rs-gmsg').textContent=t;
 const dates=w=>{const a=[];for(let k=month()+'-01';k.startsWith(month());k=add(k,1))if(day(k)===w)a.push(k);return a};
 function gen(ds,h,woff,work,uid){
@@ -2660,14 +2663,15 @@ $('rs-json').onchange=async()=>{
 window.rosterSync=()=>{
   $('rs-imp').style.display=me.isAdmin?'':'none';
   view();
-  const k=me.uid+can('roster')+can('rosterEdit')+can('rosterLock'); if(k===key)return; key=k;
+  const k=keyNow(); if(k===key)return; key=k;
   subs.forEach(u=>u()); all=[];
   const fail=e=>{console.error(e);say('تعذر قراءة الجدول. اتأكد إن قواعد Firestore الجديدة اتنشرت.')};
-  subs=[onSnapshot(can('roster')||can('rosterEdit')?colRef('roster'):query(colRef('roster'),where('uid','==',me.uid)),s=>{all=s.docs.map(d=>d.data());draw()},fail),
+  subs=[onSnapshot(can('roster')||can('rosterEdit')?query(colRef('roster'),where('month','>=',from()),where('month','<=',month())):query(colRef('roster'),where('uid','==',me.uid)),s=>{all=s.docs.map(d=>d.data());draw()},fail),
     onSnapshot(colRef('rosterMonths'),s=>{months=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));draw()},fail),
     onSnapshot(query(colRef('rosterDuty'),where('days','array-contains',new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'}))),s=>{
-      $('rs-today').textContent='نبطشي النهارده: '+s.docs.map(d=>d.data().name).join('، '); $('rs-today').classList.toggle('hidden',s.empty)},console.warn)];
-  if(me.isAdmin)subs.push(onSnapshot(colRef('rosterLog'),s=>{$('rs-log').innerHTML='<b>آخر التعديلات</b><br>'+s.docs.map(d=>d.data()).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0)).slice(0,30).map(l=>esc(`${l.byName} سجل جدول ${l.name} (${l.month}) - ${l.at?.toDate().toLocaleString('ar-EG')||''}`)).join('<br>')},fail));
+      const by={};s.docs.forEach(d=>{const k=d.id.split('_')[2]||'er';(by[k]=by[k]||[]).push(d.data().name)});
+      $('rs-today').textContent='نبطشي النهارده - '+Object.entries(by).map(([k,n])=>`صيدلية ${PHARMACIES[k]||k}: ${n.join('، ')}`).join(' | '); $('rs-today').classList.toggle('hidden',s.empty)},console.warn)];
+  if(me.isAdmin)subs.push(onSnapshot(query(colRef('rosterLog'),orderBy('at','desc'),limit(30)),s=>{$('rs-log').innerHTML='<b>آخر التعديلات</b><br>'+s.docs.map(d=>d.data()).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0)).slice(0,30).map(l=>esc(`${l.byName} سجل جدول ${l.name} (${l.month}) - ${l.at?.toDate().toLocaleString('ar-EG')||''}`)).join('<br>')},fail));
   subs.push(onSnapshot(colRef('rosterDuty'),s=>{dutyDocs=s.docs.map(d=>d.data());form()},fail));
   unsubscribers.push(...subs); draw();
 };
@@ -2732,7 +2736,7 @@ async function write(uid,data){
 $('rs-title').onchange=()=>saveCfg({title:$('rs-title').value});
 $('rs-hol').onchange=()=>saveCfg({holidays:$('rs-hol').value});
 $('rs-picks').onchange=e=>{const c=e.target,f='hide'+c.dataset.n,set=new Set(cfg()[f]||[]);set[c.checked?'delete':'add'](c.value);saveCfg({[f]:[...set]})};
-$('rs-picks').onclick=e=>{const u=e.target.dataset.edit;if(!u)return;target=u===me.uid?null:u;draw();say('بتعدل تسجيل: '+$('rs-name').value)};
+$('rs-picks').onclick=e=>{const u=e.target.dataset.edit;if(!u)return;target=u===me.uid?null:u;mode='m';view();draw();say('بتعدل تسجيل: '+$('rs-name').value)};
 $('rs-auto').onclick=()=>{suggest();form()};
 $('rs-s1').onchange=$('rs-s2').onchange=tables;
 $('rs-offs').onchange=()=>{offs=[...$('rs-offs').querySelectorAll(':checked')].map(c=>+c.value);form()};
@@ -2808,7 +2812,7 @@ $('log-table-body').addEventListener('click', async e => {
   if (t.more) { logDays += 2; renderLogTable(); }
   if (t.book) { bookDate = t.book; $('book-file').click(); }
   if (t.view) {
-    const box = e.target.parentElement.querySelector('div');
+    const box = $('log-table-body').querySelector(`[data-box="${t.view}"]`);
     try {
       const s = await once(query(colRef('daybook'), where('pharmacy', '==', current), where('date', '==', t.view)));
       box.innerHTML = s.docs.map(d => `<p>${esc(d.data().name)}</p><img src="${esc(d.data().img)}" alt="صفحة الدفتر" class="max-w-full">`).join('') || 'مفيش صور لليوم ده';
@@ -2832,10 +2836,50 @@ $('chat-tab').onclick = () => $('chat-bar').click();
 const face = (photo, g) => photo || 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#e0f2fe"/><text x="20" y="29" font-size="26" text-anchor="middle">${g === 'f' ? '👩‍⚕️' : g === 'm' ? '👨‍⚕️' : '👤'}</text></svg>`);
 $('who').insertAdjacentHTML('beforebegin', '<img id="my-av" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;cursor:pointer">');
 $('my-av').src = face();
+const userBox = document.createElement('div'), nameRow = document.createElement('div');
+userBox.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px';
+nameRow.style.cssText = 'display:flex;align-items:center;gap:8px';
+$('my-av').before(userBox); nameRow.append($('my-av'), $('who')); userBox.append(nameRow, $('logout-btn'));
+$('logout-btn').classList.remove('underline', 'self-start', 'sm:self-auto');
+$('logout-btn').style.cssText = 'border:1px solid #ffffff55;border-radius:10px;padding:3px 12px;background:#ffffff1a';
+$('logout-btn').textContent = '⏻ تسجيل الخروج';
 $('my-av').onclick = () => $('who').click();
+const thisYear = +getTodayStr().slice(0, 4);
+$('yr-pick').innerHTML = [0, 1, 2, 3].map(i => `<option ${i === 1 ? 'selected' : ''}>${thisYear - i}</option>`).join('');
+async function purgeImages() {
+  const d = new Date(); d.setMonth(d.getMonth() - 3);
+  try {
+    const old = await getDocs(query(colRef('daybook'), where('date', '<', d.toISOString().slice(0, 10))));
+    for (const x of old.docs) await deleteDoc(x.ref);
+  } catch (e) { console.warn(e); }
+}
+$('yr-report').onclick = async () => {
+  if (!me.isAdmin) return alert('التقرير السنوي للأدمن بس');
+  const y = $('yr-pick').value;
+  try {
+    const { logs, tx } = await fetchRecords(y + '-01-01', y + '-12-31');
+    const roster = (await getDocs(query(colRef('roster'), where('month', '>=', y + '-01'), where('month', '<=', y + '-12')))).docs.map(d => d.data());
+    const ph = k => PHARMACIES[k || 'er'] || k, sum = {};
+    const addUp = (r, f) => { const k = ph(r.pharmacy) + '|' + r.itemName; (sum[k] = sum[k] || [0, 0, 0])[f] += +r.qty || 0; };
+    logs.forEach(r => addUp(r, 0)); tx.forEach(r => addUp(r, r.type === 'add' ? 1 : 2));
+    const table = (title, rows) => `<h3>${title}</h3><table border="1">` + rows.map(r => '<tr>' + r.map(c => `<td>${esc(String(c ?? ''))}</td>`).join('') + '</tr>').join('') + '</table>';
+    const html = '<html><head><meta charset="utf-8"></head><body dir="rtl">'
+      + table('ملخص الأصناف ' + y, [['الصيدلية', 'الصنف', 'المنصرف', 'الإضافة', 'الخصم'], ...Object.entries(sum).map(([k, v]) => [...k.split('|'), ...v])])
+      + table('تفاصيل الصرف', [['التاريخ', 'الصيدلية', 'الصنف', 'الكمية', 'ملاحظة', 'الدكتور'], ...logs.map(r => [r.date, ph(r.pharmacy), r.itemName, r.qty, r.note, r.byName])])
+      + table('حركات الرصيد', [['التاريخ', 'الصيدلية', 'الصنف', 'النوع', 'الكمية', 'السبب', 'بواسطة'], ...tx.map(r => [r.date, ph(r.pharmacy), r.itemName, r.type === 'add' ? 'إضافة' : 'خصم', r.qty, r.reason, r.byName])])
+      + table('النبطشيات والبدلات', [['الشهر', 'الصيدلية', 'الاسم', 'الكود', 'النبطشيات وبدلاتها', 'اعتيادي وإجازات'], ...roster.map(r => [r.month, ph(r.ph), r.name, r.code, r.duties.map(d => d.d + ' (' + d.rests.join('، ') + ')').join(' | '), Object.entries(r.leave || {}).filter(x => x[1] !== 'شغل').map(x => x.join(' ')).join('، ')])])
+      + '</body></html>';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel' })); a.download = 'taqrir-' + y + '.xls'; a.click();
+    localStorage.setItem('yr-done', y);
+  } catch (e) { console.error(e); alert('التقرير ما اتعملش'); }
+};
 let avatarFor = '';
 window.avatarSync = () => {
   if (avatarFor === me.uid) return; avatarFor = me.uid;
+  if (me.isAdmin) {
+    purgeImages();
+    if (+getTodayStr().slice(5, 7) <= 3 && localStorage.getItem('yr-done') !== String(thisYear - 1)) setTimeout(() => alert('متنساش تنزل التقرير السنوي المجمع لسنة ' + (thisYear - 1) + ' من التصدير والنسخ الاحتياطي'), 3000);
+  }
   unsubscribers.push(onSnapshot(query(colRef('profiles'), where('uid', '==', me.uid)), s => { const p = s.docs[0]?.data(); $('my-av').src = face(p?.photo, p?.gender); }, console.warn));
 };
 document.body.insertAdjacentHTML('beforeend', `<div id="pf" class="hidden" style="position:fixed;inset:0;z-index:60;background:#0008;overflow:auto;padding:16px"><div class="bg-white rounded-2xl p-4 space-y-2 mx-auto" style="max-width:480px">
