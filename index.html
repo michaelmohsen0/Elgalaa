@@ -480,19 +480,19 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
         </section>
         </section>
         <section id="tab-roster" class="tab-panel hidden space-y-3">
-<style>#tab-roster input,#tab-roster select{border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:#fff;max-width:100%}#tab-roster button{border:1px solid #cbd5e1;border-radius:8px;padding:5px 10px;margin:2px;background:#fff}#tab-roster .go{background:#2563eb;color:#fff;font-weight:700}#rs-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:460px;text-align:center}#rs-cal button{margin:0;padding:6px 0}#tab-roster table{border-collapse:collapse;width:100%;background:#fff;font-size:12px}#tab-roster td,#tab-roster th{border:1px solid #94a3b8;padding:3px 5px;text-align:center;white-space:pre-line}#tab-roster .n{background:#f6c2b8}#tab-roster .b{background:#cfe8b8}#tab-roster .o{background:#d5dbe0}#tab-roster .l{background:#f3df8e}#tab-roster .wrap{overflow:auto;max-height:70vh}#tab-roster table{border-collapse:separate;border-spacing:0}#tab-roster tr:first-child th{position:sticky;top:0;background:#e0f2fe;z-index:2}#tab-roster tr>*:first-child{position:sticky;right:0;background:#f1f5f9;z-index:1;min-width:76px}#tab-roster table.two tr>*:nth-child(2){position:sticky;right:83px;background:#f1f5f9;z-index:1}#tab-roster table.two tr>*:first-child{width:76px;max-width:76px}#tab-roster tr:first-child>*:first-child,#tab-roster tr:first-child>*:nth-child(2){z-index:3}#tab-roster tr.f td{background:#d5dbe0}#tab-roster .key span{display:inline-block;padding:0 10px;margin:2px;border-radius:6px}</style>
+<style>#tab-roster input,#tab-roster select{border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:#fff;max-width:100%}#tab-roster button{border:1px solid #cbd5e1;border-radius:8px;padding:5px 10px;margin:2px;background:#fff}#tab-roster .go{background:#2563eb;color:#fff;font-weight:700}#rs-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:460px;text-align:center}#rs-cal button{margin:0;padding:6px 0}#tab-roster table{border-collapse:collapse;width:100%;background:#fff;font-size:12px}#tab-roster td,#tab-roster th{border:1px solid #94a3b8;padding:3px 5px;text-align:center;white-space:pre-line}#tab-roster .wrap{overflow:auto;max-height:70vh}#tab-roster table{border-collapse:separate;border-spacing:0}#tab-roster tr:first-child th{position:sticky;top:0;background:#e0f2fe;z-index:2}#tab-roster tr>*:first-child{position:sticky;right:0;background:#f1f5f9;z-index:1;min-width:76px}#tab-roster table.two tr>*:nth-child(2){position:sticky;right:83px;background:#f1f5f9;z-index:1}#tab-roster table.two tr>*:first-child{width:76px;max-width:76px}#tab-roster tr:first-child>*:first-child,#tab-roster tr:first-child>*:nth-child(2){z-index:3}#tab-roster tr.f td:nth-child(-n+2){background:#c9d1d8}#tab-roster .on{outline:3px solid #0f172a;font-weight:800}.c-n{background:#f6a99a!important;color:#111}.c-h{background:#ffcf99!important;color:#111}.c-v{background:#d7c2f0!important;color:#111}.c-b{background:#b9e39b!important;color:#111}.c-o{background:#c9d1d8!important;color:#111}.c-w{background:#9fd8e8!important;color:#111}.c-l{background:#f7df6e!important;color:#111}.c-j{background:#f5b5d9!important;color:#111}.c-s{background:#ffffff!important;color:#111}#print-area td,#print-area th{-webkit-print-color-adjust:exact;print-color-adjust:exact}#tab-roster .key span{display:inline-block;padding:0 10px;margin:2px;border-radius:6px}</style>
 <label>الشهر <input type="month" id="rs-month" value="2027-01"></label>
 <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2">
 <h3 class="font-bold">١. بياناتك</h3>
-<input id="rs-name" placeholder="الاسم ثلاثي"> <input id="rs-code" inputmode="numeric" placeholder="الكود">
-<div>الأوف الأسبوعي (غير الجمعة): <span id="rs-offs"></span></div>
+<input id="rs-name" placeholder="الاسم ثلاثي"> <input id="rs-code" placeholder="الكود" title="بيتملي من اليوزر نيم وتقدر تغيره">
+<label>نوع شغلي <select id="rs-kind"><option value="n">نبطشيات</option><option value="r">أيام عادية</option></select></label>
+<div>أوف أسبوعي ثابت (اختياري): <span id="rs-offs"></span></div>
 <h3 class="font-bold">٢. النبطشية &nbsp; ٣. البدلات</h3><p id="rs-step" class="rounded-lg bg-sky-50 p-2 font-bold"></p>
-<div>التقويم بيسجل: <select id="rs-mode"><option value="">نبطشية وبدلاتها</option><option>اعتيادي</option><option>إجازة</option></select>
-<select id="rs-hours"><option value="24">24 ساعة</option><option value="12">12 ساعة</option></select>
-<select id="rs-count"><option value="0">البدلات: تلقائي</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+<p>اختار النوع وبعدين دوس على اليوم:</p><div id="rs-brush"></div>
+<div><select id="rs-count"><option value="0">البدلات: تلقائي</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
 <button type="button" id="rs-new">نبطشية تانية</button></div>
 <button type="button" id="rs-auto">اقترح البدلات</button>
-<div class="key text-xs"><span class="n">نبطشية</span><span class="b">بدل</span><span class="o">أوف</span><span class="l">اعتيادي / إجازة</span></div><div id="rs-duties"></div><div id="rs-cal"></div>
+<div id="rs-duties"></div><div id="rs-cal"></div>
 <button type="button" class="go" id="rs-save">سجل</button><button type="button" id="rs-del">امسح تسجيلي</button>
 <div id="rs-sum" class="rounded-xl border border-slate-200 p-3 flex gap-2 flex-wrap key"></div>
 <p id="rs-msg" class="font-bold text-sky-700"></p></div>
@@ -2355,7 +2355,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 unsubscribers.push(onSnapshot(doc(userCol(), user.uid), snap => {
                     const p = snap.data();
                     if (!p || !p.active) return logout('هذا الحساب موقوف أو محذوف');
-                    enter({ uid: user.uid, name: p.name, isAdmin: false, perms: p.perms || {}, pharmacies: p.pharmacies?.length ? p.pharmacies : ['er'] });
+                    enter({ uid: user.uid, name: p.name, username: p.username, isAdmin: false, perms: p.perms || {}, pharmacies: p.pharmacies?.length ? p.pharmacies : ['er'] });
                 }, err => { console.error(err); logout('تعذر قراءة صلاحيات الحساب'); }));
             });
         }
@@ -2366,60 +2366,74 @@ const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','�
 const latin=v=>String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const date=k=>new Date(k+'T00:00:00Z'), add=(k,n)=>{const d=date(k);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const short=k=>date(k).getUTCDate()+'/'+(date(k).getUTCMonth()+1), day=k=>date(k).getUTCDay();
-let all=[], months={}, subs=[], key='', duties=[], cur=-1, offs=[6], leave={}, target=null, loaded='';
+let brush='24', all=[], months={}, subs=[], key='', duties=[], cur=-1, offs=[6], leave={}, target=null, loaded='';
 const month=()=>$('rs-month').value, say=t=>$('rs-msg').textContent=t;
 const cfg=()=>months[month()]||{};
 const official=k=>(latin($('rs-hol').value).match(/\d+/g)||[]).some(n=>k===month()+'-'+n.padStart(2,'0'));
 const isOff=(k,o)=>day(k)===5||official(k)||o.includes(day(k));
-const need=x=>x.c||(x.h===12?2:day(x.d)===5||official(x.d)?4:3);
+const need=x=>x.c||(x.h===6?1:x.h===12?(day(x.d)===5||official(x.d)?2:1):day(x.d)===5||official(x.d)?4:3);
 const owner=()=>target||me.uid;
 const people=()=>all.filter(p=>p.month===month()).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
 const sel=n=>people().filter(p=>!(cfg()['hide'+n]||[]).includes(p.uid));
 function load(p){
-  $('rs-name').value=p?.name??(target?'':me.name); if(p)$('rs-code').value=p.code;
-  offs=[...(p?.off||[6])]; leave={...(p?.leave||{})}; cur=-1;
+  $('rs-name').value=p?.name??(target?'':me.name); let kept='';try{if(!target)kept=localStorage.getItem('rs-code_'+me.uid)||''}catch{}
+  $('rs-code').value=p?.code||kept||(target?users.find(u=>u.id===target)?.username:me.username)||'';
+  offs=[...(p?.off||[])]; $('rs-kind').value=p?.kind||'n'; leave={...(p?.leave||{})}; cur=-1;
   duties=(p?.duties||[]).map(x=>({...x,rests:[...x.rests]})); form();
 }
 function suggest(){
   const used=k=>leave[k]||duties.some(x=>x.d===k||x.rests.includes(k));
   duties.forEach(x=>{for(let k=add(x.d,1),g=0;x.rests.length<need(x)&&g<60;k=add(k,1),g++)if(!isOff(k,offs)&&!used(k))x.rests.push(k);x.rests.sort()});
 }
+const BR=[['24','نبطشية 24 ساعة','n'],['12','نبطشية 12 ساعة','h'],['6','أوفر لاب 6 ساعات','v'],['b','بدل','b'],['أوف','أوف','w'],['اعتيادي','اعتيادي','l'],['إجازة','إجازة','j'],['شغل','شغل عادي','s'],['x','مسح اليوم','s']];
+const LC={'أوف':'w','اعتيادي':'l','إجازة':'j','شغل':'s'}, HC={24:'n',12:'h',6:'v'};
 function form(){
   const x=duties[cur], left=x?need(x)-x.rests.length:0;
   const frozen=!!cfg().locked&&!me.isAdmin;
   $('rs-save').disabled=$('rs-del').disabled=frozen; $('rs-save').style.opacity=frozen?.5:1;
-  $('rs-step').textContent=frozen?'الشهر ده اتقفل، التعديل عند الأدمن بس.':left>0?`فاضلك ${left} بدل لنبطشية ${short(x.d)}`:'دوس على يوم النبطشية في التقويم.';
-  $('rs-sum').innerHTML=[['n','نبطشيات',duties.length],['b','بدلات',duties.flatMap(x=>x.rests).length],['l','اعتيادي / إجازة',Object.keys(leave).length]].map(a=>`<span class="${a[0]}">${a[1]}: <b>${a[2]}</b></span>`).join('');
+  $('rs-step').textContent=frozen?'الشهر ده اتقفل، التعديل عند الأدمن بس.':left>0?`فاضلك ${left} بدل عن يوم ${short(x.d)}`:'اختار النوع ودوس على اليوم.';
+  const reg=$('rs-kind').value==='r';
+  if(reg&&(brush==='24'||brush==='12'))brush='أوف';
+  $('rs-brush').innerHTML=BR.filter(a=>!(reg&&(a[0]==='24'||a[0]==='12'))).map(a=>`<button type="button" data-br="${a[0]}" class="c-${a[2]} ${brush===a[0]?'on':''}">${a[1]}</button>`).join('');
+  const count=v=>Object.values(leave).filter(a=>a===v).length;
+  $('rs-sum').innerHTML=[['n','نبطشيات',duties.filter(x=>x.h!==6).length],['v','أوفر لاب',duties.filter(x=>x.h===6).length],['b','بدلات',duties.flatMap(x=>x.rests).length],['w','أوف',count('أوف')],['l','اعتيادي',count('اعتيادي')],['j','إجازة',count('إجازة')]].map(a=>`<span class="c-${a[0]}">${a[1]}: <b>${a[2]}</b></span>`).join('');
   $('rs-offs').innerHTML=WD.map((w,i)=>i===5?'':`<label class="inline-block mx-1"><input type="checkbox" value="${i}" ${offs.includes(i)?'checked':''}> ${w}</label>`).join('');
-  $('rs-duties').innerHTML=duties.map((x,i)=>`<button type="button" data-i="${i}" class="${i===cur?'n':''}">${short(x.d)}: ${x.rests.length}/${need(x)} (${x.rests.map(short).join('، ')})</button>`).join('');
+  $('rs-duties').innerHTML=duties.map((x,i)=>`<button type="button" data-i="${i}" class="c-${HC[x.h]} ${i===cur?'on':''}">${short(x.d)}: ${x.rests.length}/${need(x)} (${x.rests.map(short).join('، ')})</button>`).join('');
   const first=month()+'-01'; let k=add(first,-12); k=add(k,-((day(k)+1)%7));
   let h=['س','ح','ن','ث','ر','خ','ج'].map(w=>'<b>'+w+'</b>').join('');
   for(const end=add(first,43);k<end;k=add(k,1)){
-    const c=leave[k]?'l':duties.some(x=>x.d===k)?'n':duties.some(x=>x.rests.includes(k))?'b':isOff(k,offs)?'o':'';
+    const du=duties.find(x=>x.d===k), c='c-'+(du?HC[du.h]:duties.some(x=>x.rests.includes(k))?'b':leave[k]?LC[leave[k]]:isOff(k,offs)?'o':'s');
     h+=`<button type="button" data-k="${k}" class="${c}" style="${k.startsWith(month())?'':'opacity:.55'}">${short(k)}</button>`;
   }
   $('rs-cal').innerHTML=h;
 }
-const cls=c=>c==='راحة'||c==='ر'?'b':c==='///'||c==='/'?'o':['اعتيادي','إجازة','ع','إ'].includes(c)?'l':c==='ن'||String(c).endsWith('*')?'n':'';
+const cls=(c,h='')=>{
+  if(!c)return '';
+  if(['البدلات','أيام البدل','راحة'].includes(h))return 'c-b';
+  if(['النبطشية','أيام النبطشية','نبطشية'].includes(h))return /6 ساعات|\+6/.test(c)?'c-v':/12/.test(c)&&/ساعة|\(12\)/.test(c)?'c-h':'c-n';
+  const k={'راحة':'b','ر':'b','///':'o','/':'o','أوف':'w','أ':'w','اعتيادي':'l','ع':'l','إجازة':'j','إ':'j','ن':'n','12':'h','+6':'v'}[c]||(c.endsWith('*')?'n':c.endsWith('(12)')?'h':c.endsWith('+6')?'v':'');
+  return k?'c-'+k:'';
+};
 function rows1(){
-  const ps=sel(1), st=$('rs-s1').value;
-  const duty=x=>short(x.d)+'\n'+WD[day(x.d)]+(x.h===12?'\n12 ساعة':'');
+  const ps=sel(1).filter(p=>p.duties.length), st=$('rs-s1').value;
+  const duty=x=>short(x.d)+'\n'+WD[day(x.d)]+(x.h===12?'\n12 ساعة':x.h===6?'\nأوفر لاب 6 ساعات':'');
   const rest=x=>x.rests.map(k=>k.slice(0,7)>month()?'شهر جديد':short(k));
   if(st==='b')return [['الصيدلي','الكود','النبطشية','البدلات'],...ps.flatMap(p=>p.duties.map(x=>[p.name,p.code,duty(x),rest(x).join('، ')]))];
-  if(st==='c')return [['الصيدلي','الكود','أيام النبطشية','أيام البدل','عدد البدلات'],...ps.map(p=>[p.name,p.code,p.duties.map(x=>short(x.d)).join('، '),p.duties.flatMap(rest).join('، '),String(p.duties.flatMap(x=>x.rests).length)])];
+  if(st==='c')return [['الصيدلي','الكود','أيام النبطشية','أيام البدل','عدد البدلات'],...ps.map(p=>[p.name,p.code,p.duties.map(x=>short(x.d)+(x.h===6?' +6':'')).join('، '),p.duties.flatMap(rest).join('، '),String(p.duties.flatMap(x=>x.rests).length)])];
   const max=Math.max(1,...ps.map(p=>p.duties.length));
   return [['الصيدلي','الكود',...Array(max).fill(['النبطشية','البدلات']).flat()],...ps.map(p=>[p.name,p.code,...Array.from({length:max},(_,i)=>p.duties[i]?[duty(p.duties[i]),rest(p.duties[i]).join('\n')]:['','']).flat()])];
 }
 function rows2(){
   const ps=sel(2), st=$('rs-s2').value, names=ps.map(p=>'د. '+p.name.split(' ')[0]), days=[];
   for(let k=month()+'-01';k.startsWith(month());k=add(k,1))days.push(k);
-  const cell=(p,k)=>{const n=p.name.split(' ')[0];return p.duties.some(x=>x.d===k)?n+'*':p.duties.some(x=>x.rests.includes(k))?'راحة':p.leave?.[k]?p.leave[k]:isOff(k,p.off)?'///':n};
-  const code=c=>({'راحة':'ر','///':'/','اعتيادي':'ع','إجازة':'إ'}[c]||(c.endsWith('*')?'ن':'ح'));
+  const cell=(p,k)=>{const n=p.name.split(' ')[0],x=p.duties.find(x=>x.d===k),L=p.leave?.[k];
+    return x?n+(x.h===6?' +6':x.h===12?' (12)':'*'):p.duties.some(x=>x.rests.includes(k))?'راحة':L?(L==='شغل'?n:L):isOff(k,p.off)?'///':n};
+  const code=c=>({'راحة':'ر','///':'/','أوف':'أ','اعتيادي':'ع','إجازة':'إ'}[c]||(c.endsWith('*')?'ن':c.endsWith('(12)')?'12':c.endsWith('+6')?'+6':'ح'));
   if(st==='b')return [['الاسم',...days.map((k,i)=>String(i+1))],...ps.map((p,i)=>[names[i],...days.map(k=>code(cell(p,k)))])];
-  if(st==='c')return [['اليوم','التاريخ','حضور','نبطشية','راحة','اعتيادي / إجازة','أوف'],...days.map(k=>[WD[day(k)],short(k),...['ح','ن','ر','عإ','/'].map(t=>names.filter((n,i)=>t.includes(code(cell(ps[i],k)))).join('\n'))])];
+  if(st==='c')return [['اليوم','التاريخ','حضور','نبطشية','راحة','اعتيادي / إجازة','أوف'],...days.map(k=>[WD[day(k)],short(k),...[['ح','+6'],['ن','12','+6'],['ر'],['ع','إ'],['أ','/']].map(t=>names.filter((n,i)=>t.includes(code(cell(ps[i],k)))).join('\n'))])];
   return [['اليوم','التاريخ',...names],...days.map(k=>[WD[day(k)],short(k),...ps.map(p=>cell(p,k))])];
 }
-const html=rows=>rows.map((r,i)=>`<tr class="${i&&(r[0]==='الجمعة'||official(month()+'-'+String(r[1]).split('/')[0].padStart(2,'0'))&&String(r[1]).includes('/'))?'f':''}">`+r.map(c=>`<${i?'td':'th'} class="${i?cls(c):''}">${esc(c)}</${i?'td':'th'}>`).join('')+'</tr>').join('');
+const html=rows=>rows.map((r,i)=>`<tr class="${i&&(r[0]==='الجمعة'||official(month()+'-'+String(r[1]).split('/')[0].padStart(2,'0'))&&String(r[1]).includes('/'))?'f':''}">`+r.map((c,j)=>`<${i?'td':'th'} class="${i?cls(c,rows[0][j]):''}">${esc(c)}</${i?'td':'th'}>`).join('')+'</tr>').join('');
 const heading=n=>n===1?($('rs-title').value):'جدول تشغيل صيدلية الطوارئ - '+month();
 const sheet=n=>`<div style="text-align:center;font-weight:700"><img src="${new URL('icon-192.png',location.href).href}" width="60" height="60" alt=""><br>${esc(heading(n))}</div><table dir="rtl" border="1" style="border-collapse:collapse;width:100%">${html(n===1?rows1():rows2())}</table>`+(n===1?'<p style="text-align:center;font-weight:700">مدير قسم الصيادلة &emsp;&emsp;&emsp;&emsp;&emsp; مدير عام المستشفى</p>':'');
 function tables(){
@@ -2427,9 +2441,9 @@ function tables(){
   if(!can('roster'))return;
   const ps=people(), notes=[];
   for(let k=month()+'-01';ps.length&&k.startsWith(month());k=add(k,1)){
-    if(!ps.some(p=>p.duties.some(x=>x.d===k)))notes.push(short(k)+': مفيش نبطشي');
-    const gone=ps.filter(p=>p.leave?.[k]||p.duties.some(x=>x.rests.includes(k))).length;
-    if(!isOff(k,[])&&gone*2>ps.length)notes.push(short(k)+`: ${gone} من ${ps.length} بدل أو اعتيادي`);
+    if(!ps.some(p=>p.duties.some(x=>x.d===k&&x.h!==6)))notes.push(short(k)+': مفيش نبطشي');
+    const gone=ps.filter(p=>(p.leave?.[k]&&p.leave[k]!=='شغل')||p.duties.some(x=>x.rests.includes(k))).length;
+    if(!isOff(k,[])&&gone*2>ps.length)notes.push(short(k)+`: ${gone} من ${ps.length} مش موجودين`);
   }
   const missing=users.filter(u=>u.active&&!ps.some(p=>p.uid===u.id)).map(u=>u.name);
   $('rs-alerts').innerHTML=(me.isAdmin?`<p><b>سجلوا:</b> ${esc(ps.map(p=>p.name).join('، ')||'محدش')}</p><p><b>لسه:</b> ${esc(missing.join('، ')||'محدش')}</p>`:'')+`<details><summary><b>تنبيهات التغطية (${notes.length})</b></summary>${notes.map(esc).join('<br>')}</details>`;
@@ -2452,7 +2466,6 @@ window.rosterTables=()=>{if(key)tables()};
 window.rosterSync=()=>{
   const k=me.uid+can('roster'); if(k===key)return; key=k;
   subs.forEach(u=>u()); all=[];
-  try{$('rs-code').value=localStorage.getItem('rs-code_'+me.uid)||''}catch{}
   const fail=e=>{console.error(e);say('تعذر قراءة الجدول. اتأكد إن قواعد Firestore الجديدة اتنشرت.')};
   subs=[onSnapshot(can('roster')?colRef('roster'):query(colRef('roster'),where('uid','==',me.uid)),s=>{all=s.docs.map(d=>d.data());draw()},fail),
     onSnapshot(colRef('rosterMonths'),s=>{months=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));draw()},fail),
@@ -2471,30 +2484,41 @@ $('rs-auto').onclick=()=>{suggest();form()};
 $('rs-s1').onchange=$('rs-s2').onchange=tables;
 $('rs-offs').onchange=()=>{offs=[...$('rs-offs').querySelectorAll(':checked')].map(c=>+c.value);form()};
 $('rs-count').onchange=()=>{const x=duties[cur];if(x){x.c=+$('rs-count').value;x.rests=x.rests.slice(0,need(x));form()}};
-$('rs-new').onclick=()=>{cur=-1;form();say('دوس على يوم النبطشية الجديدة.')};
+$('rs-new').onclick=()=>{cur=-1;brush=$('rs-kind').value==='r'?'6':'24';form();say('دوس على يوم النبطشية الجديدة.')};
 $('rs-duties').onclick=e=>{const i=e.target.dataset.i;if(i){cur=+i;form()}};
+$('rs-brush').onclick=e=>{const b=e.target.dataset.br;if(b){brush=b;form()}};
+$('rs-kind').onchange=form;
 $('rs-cal').onclick=e=>{
   const k=e.target.dataset.k;if(!k)return;say('');
-  const di=duties.findIndex(x=>x.d===k), r=duties.find(x=>x.rests.includes(k)), m=$('rs-mode').value;
-  if(leave[k])delete leave[k];
-  else if(m){if(di<0&&!r)leave[k]=m}
-  else if(r)r.rests=r.rests.filter(v=>v!==k);
-  else if(di>=0){duties.splice(di,1);cur=-1}
-  else if(cur<0||duties[cur].rests.length>=need(duties[cur])){duties.push({d:k,h:+$('rs-hours').value,c:+$('rs-count').value,rests:[]});cur=duties.length-1}
-  else if(isOff(k,offs))say('اليوم ده أوف، اختار يوم شغل للبدل.');
-  else{duties[cur].rests.push(k);duties[cur].rests.sort()}
+  const di=duties.findIndex(x=>x.d===k), r=duties.find(x=>x.rests.includes(k)), x=duties[cur];
+  const had=di>=0?String(duties[di].h):r?'b':leave[k]||'', special=day(k)===5||official(k);
+  if(brush==='b'&&had!=='b'){
+    if(di>=0)return say('اليوم ده متسجل شغل إضافي أو نبطشية.');
+    if(!x)return say('اختار النبطشية من القائمة الأول.');
+    if(x.rests.length>=need(x))return say('بدلاتها كملت، زود العدد لو محتاج.');
+    if(special)return say('الجمعة والإجازة الرسمية مش بتتحسب بدل.');
+  }
+  if(brush==='6'&&had!=='6'&&special)return say('الأوفر لاب بعد يوم شغل عادي بس.');
+  if(di>=0){duties.splice(di,1);cur=-1}
+  if(r)r.rests=r.rests.filter(v=>v!==k);
+  delete leave[k];
+  if(had!==brush&&brush!=='x'){
+    if(HC[brush]){duties.push({d:k,h:+brush,c:+$('rs-count').value,rests:[]});cur=duties.length-1;brush='b'}
+    else if(brush==='b'){x.rests.push(k);x.rests.sort();if(x.rests.length>=need(x))brush=$('rs-kind').value==='r'?'6':'24'}
+    else leave[k]=brush;
+  }
   form();
 };
 $('rs-save').onclick=async()=>{
   const name=$('rs-name').value.trim().replace(/\s+/g,' '), code=latin($('rs-code').value).trim(), uid=owner();
   if(name.split(' ').length<3)return say('اكتب الاسم ثلاثي.');
-  if(!/^\d+$/.test(code))return say('اكتب الكود أرقام.');
+  if(!code)return say('اكتب الكود.');
   try{
     const id=month()+'_'+uid, batch=writeBatch(db);
-    batch.set(doc(colRef('roster'),id),{uid,month:month(),name,code,off:offs,leave,duties:[...duties].sort((a,b)=>a.d.localeCompare(b.d)),at:serverTimestamp()});
-    batch.set(doc(colRef('rosterDuty'),id),{uid,month:month(),name,days:duties.map(x=>x.d)});
+    batch.set(doc(colRef('roster'),id),{uid,month:month(),name,code,off:offs,kind:$('rs-kind').value,leave,duties:[...duties].sort((a,b)=>a.d.localeCompare(b.d)),at:serverTimestamp()});
+    batch.set(doc(colRef('rosterDuty'),id),{uid,month:month(),name,days:duties.filter(x=>x.h!==6).map(x=>x.d)});
     await batch.commit();
-    if(!target)try{localStorage.setItem('rs-code_'+me.uid,code)}catch{}
+    if(!target)try{code===(me.username||'')?localStorage.removeItem('rs-code_'+me.uid):localStorage.setItem('rs-code_'+me.uid,code)}catch{}
     say('اتسجل ✓'+(duties.some(x=>x.rests.length<need(x))?' (لسه فيه بدلات ناقصة)':''));
   }catch(e){console.error(e);say('ما اتسجلش.')}
 };
@@ -2509,7 +2533,7 @@ document.querySelectorAll('#rs-all [data-print]').forEach(b=>b.onclick=async()=>
 });
 $('rs-word').onclick=()=>{
   if(!can('roster'))return;
-  const page='<html><head><meta charset="utf-8"><style>@page S{size:842pt 595pt;mso-page-orientation:landscape;margin:24pt}div.S{page:S}td,th{border:1px solid #000;text-align:center;font-size:8pt;white-space:pre-line}</style></head><body dir="rtl"><div class="S">'+[1,2].map(sheet).join('<br style="page-break-before:always">').replace(/\n(?=[^<]*<\/t[dh]>)/g,'<br>')+'</div></body></html>';
+  const page='<html><head><meta charset="utf-8"><style>@page S{size:842pt 595pt;mso-page-orientation:landscape;margin:24pt}div.S{page:S}td,th{border:1px solid #000;text-align:center;font-size:8pt;white-space:pre-line}.c-n{background:#f6a99a}.c-h{background:#ffcf99}.c-v{background:#d7c2f0}.c-b{background:#b9e39b}.c-o{background:#c9d1d8}.c-w{background:#9fd8e8}.c-l{background:#f7df6e}.c-j{background:#f5b5d9}.c-s{background:#ffffff}</style></head><body dir="rtl"><div class="S">'+[1,2].map(sheet).join('<br style="page-break-before:always">').replace(/\n(?=[^<]*<\/t[dh]>)/g,'<br>')+'</div></body></html>';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',page],{type:'application/msword'}));a.download='jadwal-'+month()+'.doc';a.click();
 };
 }
