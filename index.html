@@ -257,7 +257,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             </div>
 
             <!-- Dispensing Log Table -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div id="log-card" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <h2 class="text-lg font-bold text-slate-800">سجل الصرف اليومي</h2>
                     <div class="flex flex-col sm:flex-row gap-2">
@@ -267,8 +267,8 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                         <button id="clear-log-filters" type="button" class="px-3 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors">مسح الفلتر</button>
                     </div>
                 </div>
-                <div class="overflow-x-auto custom-scroll">
-                    <table class="w-full text-sm text-right">
+                <div id="log-wrap" class="overflow-x-auto custom-scroll">
+                    <table id="log-table" class="w-full text-sm text-right">
                         <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
                             <tr>
                                 <th class="px-4 py-3 whitespace-nowrap">#</th>
@@ -1060,7 +1060,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
         const editedNote = e => e.editedByName ? `<div class="text-[11px] text-amber-600">عدّله: ${esc(e.editedByName)}</div>` : '';
         const actionButtons = (kind, e) => canChange(e) || (kind === 'log' && canDate(e))
             ? `${e.pairId ? '' : `<button type="button" data-edit="${kind}" data-id="${esc(e.id)}" class="text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg text-xs font-bold">تعديل</button>`}
-               ${canChange(e) ? `<button type="button" data-remove="${kind}" data-id="${esc(e.id)}" class="text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg text-xs font-bold">حذف</button>` : ''}`
+               ${canChange(e) ? `<button type="button" data-remove="${kind}" data-id="${esc(e.id)}" aria-label="حذف" title="حذف" class="text-rose-600 bg-rose-50 px-2 py-1 rounded-lg text-xs">🗑️</button>` : ''}`
             : '—';
 
         const minFor = (item, ph = current) => Number(item.mins?.[ph] ?? 5);
@@ -1103,6 +1103,9 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 const batch = writeBatch(db);
                 for (const l of list) {
                     const ref = doc(colRef('dispenseLogs')), entry = { date, ...l, ...stamp() };
+                    lastSaved = ref.id;
+                    openDays.set(date, true);
+                    setTimeout(() => { lastSaved = ''; document.querySelectorAll('.fresh').forEach(r => r.classList.remove('fresh')); }, 6000);
                     batch.set(ref, entry);
                     done.push([ref, entry]);
                 }
@@ -1212,7 +1215,14 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             $('stat-items-count').textContent = state.items.length;
         }
 
-        let logDays = 2;
+        let logDays = 2, lastSaved = '';
+        const openDays = new Map();
+        const dmy = d => String(d).split('-').reverse().join('-');
+        const weekday = d => ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][new Date(d + 'T12:00').getDay()];
+        function dayBadge(d) {
+            const y = new Date(); y.setDate(y.getDate() - 1);
+            return d === getTodayStr() ? '<span class="day-badge bg-emerald-600">النهارده</span>' : d === dayStr(y) ? '<span class="day-badge bg-slate-500">امبارح</span>' : '';
+        }
         function renderLogTable() {
             const search = $('log-search').value.trim().toLowerCase();
             const dateFilter = $('log-date-filter').value;
@@ -1222,20 +1232,50 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             $('log-empty-state').classList.toggle('hidden', rows.length > 0);
             const days = [...new Set(rows.map(e => e.date))].sort().reverse();
             const shown = dateFilter || search ? days : days.slice(0, logDays);
+            // today stays open; with nothing today, the latest day does
+            const first = days.includes(getTodayStr()) ? getTodayStr() : days[0];
+            const all = viewed('logs');
             let n = 0;
             $('log-table-body').innerHTML = shown.map(d => {
-                const count = new Set(viewed('logs').filter(e => e.date === d).map(e => e.itemName)).size;
-                return `<tr class="bg-sky-100 font-bold"><td colspan="6" class="px-4 py-2">إجمالي الأصناف المنصرفة يوم ${esc(d)}: ${count} صنف</td><td class="px-4 py-2 text-center whitespace-nowrap"><button type="button" data-book="${esc(d)}" class="bg-white border rounded-lg px-2.5 py-1 text-xs font-bold">📷 ارفع صورة</button> <button type="button" data-view="${esc(d)}" class="bg-white border rounded-lg px-2.5 py-1 text-xs font-bold">عرض الصور</button></td></tr><tr><td colspan="7"><div data-box="${esc(d)}"></div></td></tr>` + rows.filter(e => e.date === d).map(e => { const i = n++; return `
-                <tr class="hover:bg-slate-50">
-                    <td class="px-4 py-3 text-slate-400">${i + 1}</td>
-                    <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${esc(e.date)}</td>
-                    <td class="px-4 py-3 font-bold">${esc(e.itemName)}</td>
-                    <td class="px-4 py-3 text-center font-bold text-blue-700">${esc(e.qty)}</td>
-                    <td class="px-4 py-3 text-slate-500">${esc(e.note || '—')}</td>
-                    <td class="px-4 py-3 whitespace-nowrap">${esc(e.byName || '—')}${editedNote(e)}</td>
-                    <td class="px-4 py-3 text-center whitespace-nowrap">${actionButtons('log', e)}</td>
+                const count = new Set(all.filter(e => e.date === d).map(e => e.itemName)).size;
+                const open = !!(dateFilter || search) || (openDays.get(d) ?? d === first);
+                const off = open ? '' : ' off';
+                return `<tr class="day-row" data-day="${esc(d)}" data-open="${open ? 1 : ''}">
+                    <td class="dh-x"></td>
+                    <td class="dh-date px-4 py-2 whitespace-nowrap">${weekday(d)} ${esc(dmy(d))} ${dayBadge(d)}</td>
+                    <td class="dh-label px-4 py-2"><span class="chev">${open ? '▾' : '◂'}</span> إجمالي الأصناف المنصرفة</td>
+                    <td class="dh-count px-4 py-2 text-center whitespace-nowrap">${count} صنف</td>
+                    <td class="dh-x"></td><td class="dh-x"></td>
+                    <td class="dh-act px-4 py-2 text-center whitespace-nowrap"><button type="button" data-book="${esc(d)}" class="bg-white border rounded-lg px-2.5 py-1 text-xs font-bold">📷 ارفع صورة</button> <button type="button" data-view="${esc(d)}" class="bg-white border rounded-lg px-2.5 py-1 text-xs font-bold">عرض الصور</button></td>
+                </tr><tr class="box-row${off}"><td colspan="7"><div data-box="${esc(d)}"></div></td></tr>` + rows.filter(e => e.date === d).map(e => { const i = n++; return `
+                <tr class="log-row hover:bg-slate-50${off}${e.id === lastSaved ? ' fresh' : ''}">
+                    <td class="c-num px-4 py-3 text-slate-400">${i + 1}</td>
+                    <td class="c-date px-4 py-3 text-slate-600 whitespace-nowrap">${esc(dmy(e.date))}</td>
+                    <td class="c-item px-4 py-3 font-bold">${esc(e.itemName)}</td>
+                    <td class="c-qty px-4 py-3 text-center font-bold text-blue-700">${esc(e.qty)}</td>
+                    <td class="c-note px-4 py-3 text-slate-500${e.note ? '' : ' dh-x'}">${esc(e.note || '—')}</td>
+                    <td class="c-who px-4 py-3 whitespace-nowrap">${esc(e.byName || '—')}${editedNote(e)}</td>
+                    <td class="c-act px-4 py-3 text-center whitespace-nowrap">${actionButtons('log', e)}</td>
                 </tr>`; }).join('');
-            }).join('') + (days.length > shown.length ? '<tr><td colspan="7" class="p-3 text-center"><button type="button" data-more="1" class="border rounded-lg px-4 py-2 font-bold">عرض المزيد</button></td></tr>' : '');
+            }).join('') + (days.length > shown.length ? '<tr class="more-row"><td colspan="7" class="p-3 text-center"><button type="button" data-more="1" class="border rounded-lg px-4 py-2 font-bold">عرض المزيد</button></td></tr>' : '');
+        }
+        function setDayOpen(row, open) {
+            openDays.set(row.dataset.day, open);
+            row.dataset.open = open ? 1 : '';
+            row.querySelector('.chev').textContent = open ? '▾' : '◂';
+            for (let r = row.nextElementSibling; r && !r.matches('.day-row, .more-row'); r = r.nextElementSibling) r.classList.toggle('off', !open);
+        }
+
+        // a screen left open past midnight moves to the new day by itself
+        let lastDay = dayStr(new Date());
+        function rollDay() {
+            const today = getTodayStr();
+            if (today === lastDay) return;
+            ['disp-date', 'range-to', 'sum-to'].forEach(id => { if ($(id).value === lastDay) $(id).value = today; });
+            ['log-month', 'monthly-picker'].forEach(id => { if ($(id).value === lastDay.slice(0, 7)) $(id).value = today.slice(0, 7); });
+            lastDay = today;
+            openDays.clear();
+            if (me) renderAll();
         }
 
         function renderTxTable() {
@@ -2503,7 +2543,7 @@ function form(){
     h+=`<button type="button" data-k="${k}" class="${c}" style="${k.startsWith(month())?'':'opacity:.55'}">${short(k)}</button>`;
   }
   $('rs-cal').innerHTML=h;
-  const on={};dutyDocs.filter(d=>d.uid!==owner()).forEach(d=>d.days.forEach(k=>(on[k]=on[k]||[]).push(String(d.name).split(' ')[0])));
+  const on={};dutyDocs.filter(d=>d.uid!==owner()&&samePh(d)).forEach(d=>d.days.forEach(k=>(on[k]=on[k]||[]).push(String(d.name).split(' ')[0])));
   $('rs-cal').querySelectorAll('[data-k]').forEach(b=>{const n=on[b.dataset.k];if(n)b.insertAdjacentHTML('beforeend',`<small style="display:block;font-size:9px;pointer-events:none">${esc(n.join('، '))}</small>`)});
 }
 const cls=(c,h='')=>{
@@ -2514,10 +2554,12 @@ const cls=(c,h='')=>{
   return k?'c-'+k:'';
 };
 function rows1(){
-  const ps=sel(1).filter(p=>p.duties.length), st=$('rs-s1').value;
+  const st=$('rs-s1').value, start=day(month()+'-01');
+  const head=p=>(p.duties.find(x=>x.h!==6)||p.duties[0]).d, rank=k=>(day(k)-start+7)%7;
+  const ps=sel(1).filter(p=>p.duties.length).sort((a,b)=>rank(head(a))-rank(head(b))||head(a).localeCompare(head(b))||a.name.localeCompare(b.name,'ar'));
   const duty=x=>short(x.d)+'\n'+WD[day(x.d)]+(x.h===12?'\n12 ساعة':x.h===6?'\nأوفر لاب 6 ساعات':'');
-  const rest=x=>x.rests.map(k=>k.slice(0,7)>month()?'شهر جديد':short(k));
-  if(st==='b')return [['الصيدلي','الكود','النبطشية','البدلات'],...ps.flatMap(p=>p.duties.map(x=>[p.name,p.code,duty(x),rest(x).join('، ')]))];
+  const rest=x=>x.rests.map(k=>k.slice(0,7)>month()?'(شهر جديد)':short(k));
+  if(st==='b')return [['الصيدلي','الكود','النبطشية','البدلات'],...ps.flatMap(p=>p.duties.map(x=>({p,x}))).sort((a,b)=>a.x.d.localeCompare(b.x.d)).map(({p,x})=>[p.name,p.code,duty(x),rest(x).join('، ')])];
   if(st==='c')return [['الصيدلي','الكود','أيام النبطشية','أيام البدل','عدد البدلات'],...ps.map(p=>[p.name,p.code,p.duties.map(x=>short(x.d)+(x.h===6?' +6':'')).join('، '),p.duties.flatMap(rest).join('، '),String(p.duties.flatMap(x=>x.rests).length)])];
   const max=Math.max(1,...ps.map(p=>p.duties.length));
   return [['الصيدلي','الكود',...Array(max).fill(['النبطشية','البدلات']).flat()],...ps.map(p=>[p.name,p.code,...Array.from({length:max},(_,i)=>p.duties[i]?[duty(p.duties[i]),rest(p.duties[i]).join('\n')]:['','']).flat()])];
@@ -2587,26 +2629,43 @@ function view(){
   document.querySelectorAll('#rs-tabs button').forEach(b=>{b.className=b.dataset.v===mode?'go':'';b.style.display=(b.dataset.v==='t'&&!can('roster'))||(b.dataset.v==='g'&&!helper())?'none':''});
 }
 $('rs-tabs').onclick=e=>{const v=e.target.dataset.v;if(v){mode=v;say('');view()}};
-let dutyDocs=[];
+let dutyDocs=[], dutyReady=false;
 const keyNow=()=>me.uid+can('roster')+can('rosterEdit')+can('rosterLock')+month();
 const from=()=>(+month().slice(0,4)-1)+'-12';
 const gsay=t=>$('rs-gmsg').textContent=t;
 const dates=w=>{const a=[];for(let k=month()+'-01';k.startsWith(month());k=add(k,1))if(day(k)===w)a.push(k);return a};
-function gen(ds,h,woff,work,uid){
-  const lv={},old=carried(uid),duties=ds.map(d=>({d,h,c:0,rests:[]}));
+const samePh=d=>(d.id.split('_')[2]||'er')===ph();
+// عدد اللي واخدين بدل في كل يوم، من غير اللي بنوزعلهم
+function restLoad(skip){
+  const by=new Map(dutyDocs.filter(d=>d.month===month()&&samePh(d)).map(d=>[d.uid,d.rests||[]]));
+  people().forEach(p=>by.set(p.uid,p.duties.flatMap(x=>x.rests)));
+  const load={};by.forEach((list,uid)=>skip.has(uid)||list.forEach(k=>load[k]=(load[k]||0)+1));
+  return load;
+}
+function gen(ds,h,woff,work,uid,keep={},load=restLoad(new Set([uid]))){
+  const lv={},old=carried(uid);
+  for(const [k,v] of Object.entries(keep))if(v==='اعتيادي'||v==='إجازة')lv[k]=v;
+  const duties=ds.filter(d=>!lv[d]).map(d=>({d,h,c:0,rests:[]}));
   for(let k=month()+'-01';k.startsWith(month());k=add(k,1)){
-    if(ds.includes(k)||day(k)===5||official(k))continue;
-    if(String(day(k))===woff)lv[k]='أوف'; if(String(day(k))===work)lv[k]='شغل';
+    if(ds.includes(k)||day(k)===5||official(k)||lv[k])continue;
+    if(String(day(k))===woff)lv[k]='أوف'; else if(String(day(k))===work)lv[k]='شغل';
   }
   const busy=k=>old.has(k)||lv[k]||duties.some(x=>x.d===k||x.rests.includes(k));
-  duties.forEach(x=>{for(let k=add(x.d,1),g=0;x.rests.length<need(x)&&g<30;k=add(k,1),g++)if(!isOff(k,[])&&!busy(k))x.rests.push(k)});
+  // البدل من الأيام اللي بعد النبطشية، والأقل ناس فيه الأول
+  duties.forEach(x=>{while(x.rests.length<need(x)){
+    const free=[];for(let n=1;n<=20&&(n<=6||!free.length);n++){const k=add(x.d,n);if(!isOff(k,[])&&!busy(k))free.push(k)}
+    if(!free.length)break;
+    free.sort((a,b)=>(load[a]||0)-(load[b]||0)||a.localeCompare(b));
+    x.rests.push(free[0]);load[free[0]]=(load[free[0]]||0)+1;
+  }x.rests.sort()});
   return {duties,leave:lv};
 }
+const hoursOf=uid=>{const p=people().find(p=>p.uid===uid)||latest().get(uid);return p?.shift?.h||(p?.duties.some(x=>x.h===12)?'12':'24')};
 const codeOf=(uid,p)=>p?.code||users.find(u=>u.id===uid)?.username||'';
 const wsel=(c,v)=>`<select data-${c}><option value="">-</option>${WD.map((d,i)=>`<option value="${i}" ${String(i)===String(v)?'selected':''}>${d}</option>`).join('')}</select>`;
 function team(){
   const last=latest(),done=new Set(people().map(p=>p.uid));
-  $('rs-grid').innerHTML='<tr><th>الاسم</th><th>النبطشية</th><th>الأوف</th><th>شغل 6 ساعات</th></tr>'+[...known()].map(([u,n])=>{const sh=last.get(u)?.shift;return `<tr data-uid="${esc(u)}"><td><label><input type="checkbox" ${sh&&!done.has(u)?'checked':''}> ${esc(n)}${done.has(u)?' ✓':''}</label></td><td>${wsel('w',sh?.w)}</td><td>${wsel('o',sh?.off)}</td><td>${wsel('s',sh?.work)}</td></tr>`}).join('');
+  $('rs-grid').innerHTML='<tr><th>الاسم</th><th>النبطشية</th><th>المدة</th><th>الأوف</th><th>شغل 6 ساعات</th></tr>'+[...known()].map(([u,n])=>{const sh=last.get(u)?.shift;return `<tr data-uid="${esc(u)}"><td><label><input type="checkbox" ${sh&&!done.has(u)?'checked':''}> ${esc(n)}${done.has(u)?' ✓':''}</label></td><td>${wsel('w',sh?.w)}</td><td><select data-h><option value="24">24</option><option value="12" ${hoursOf(u)==='12'?'selected':''}>12</option></select></td><td>${wsel('o',sh?.off)}</td><td>${wsel('s',sh?.work)}</td></tr>`}).join('');
   sortTeam();
 }
 function sortTeam(){
@@ -2619,16 +2678,18 @@ async function saveMany(list){
   let ok=0;const bad=[],done=new Map(people().map(p=>[p.uid,p]));
   const dup=list.filter(a=>done.has(a.uid)).length;
   if(dup&&!confirm(dup+' مسجلين بالفعل، أستبدل تسجيلهم؟'))return;
+  const load=restLoad(new Set(list.map(a=>a.uid)));
   for(const a of list){
     if(!writable(a.uid)){bad.push(a.name);continue}
-    const p=done.get(a.uid)||latest().get(a.uid);
-    try{await write(a.uid,{name:a.name,code:codeOf(a.uid,p),kind:'n',off:[],shift:a.shift||p?.shift||null,...a.data});ok++}catch(e){console.error(e);bad.push(a.name)}
+    const p=done.get(a.uid)||latest().get(a.uid), data=gen(a.ds,+a.h,a.off,a.work,a.uid,done.get(a.uid)?.leave,load);
+    try{await write(a.uid,{name:a.name,code:codeOf(a.uid,p),kind:'n',off:[],shift:a.shift||p?.shift||null,...data});ok++}catch(e){console.error(e);bad.push(a.name)}
   }
   gsay(`اتسجل ${ok}.`+(bad.length?' ما اتسجلش: '+bad.join('، '):''));
 }
 $('rs-all-go').onclick=()=>saveMany([...$('rs-grid').querySelectorAll('tr[data-uid]')].filter(r=>r.querySelector('input').checked&&r.querySelector('[data-w]').value!=='').map(r=>{
   const uid=r.dataset.uid,w=r.querySelector('[data-w]').value,off=r.querySelector('[data-o]').value,work=r.querySelector('[data-s]').value;
-  return {uid,name:known().get(uid),shift:{w,h:'24',off,work},data:gen(dates(+w),24,off,work,uid)};
+  const h=r.querySelector('[data-h]').value;
+  return {uid,name:known().get(uid),shift:{w,h,off,work},ds:dates(+w),h,off,work};
 }));
 $('rs-paste-go').onclick=()=>{
   const list=[],bad=[];
@@ -2637,7 +2698,7 @@ $('rs-paste-go').onclick=()=>{
     const hit=[...known()].filter(([u,n])=>n===key||n.startsWith(key+' ')||codeOf(u,latest().get(u))===key);
     const ds=(rest.match(/\d+/g)||[]).map(n=>month()+'-'+n.padStart(2,'0')).filter(k=>!isNaN(date(k))&&date(k).toISOString().startsWith(month()));
     if(hit.length!==1||!ds.length){bad.push(key);continue}
-    list.push({uid:hit[0][0],name:hit[0][1],data:gen(ds,24,'','',hit[0][0])});
+    list.push({uid:hit[0][0],name:hit[0][1],ds,h:hoursOf(hit[0][0]),off:'',work:''});
   }
   if(bad.length)return gsay('راجع السطور دي (الاسم مش واضح أو مفيش أيام): '+bad.join('، '));
   saveMany(list);
@@ -2672,7 +2733,7 @@ window.rosterSync=()=>{
       const by={};s.docs.forEach(d=>{const k=d.id.split('_')[2]||'er';(by[k]=by[k]||[]).push(d.data().name)});
       $('rs-today').textContent='نبطشي النهارده - '+Object.entries(by).map(([k,n])=>`صيدلية ${PHARMACIES[k]||k}: ${n.join('، ')}`).join(' | '); $('rs-today').classList.toggle('hidden',s.empty)},console.warn)];
   if(me.isAdmin)subs.push(onSnapshot(query(colRef('rosterLog'),orderBy('at','desc'),limit(30)),s=>{$('rs-log').innerHTML='<b>آخر التعديلات</b><br>'+s.docs.map(d=>d.data()).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0)).slice(0,30).map(l=>esc(`${l.byName} سجل جدول ${l.name} (${l.month}) - ${l.at?.toDate().toLocaleString('ar-EG')||''}`)).join('<br>')},fail));
-  subs.push(onSnapshot(colRef('rosterDuty'),s=>{dutyDocs=s.docs.map(d=>d.data());form()},fail));
+  subs.push(onSnapshot(colRef('rosterDuty'),s=>{const first=!dutyReady;dutyReady=true;dutyDocs=s.docs.map(d=>({...d.data(),id:d.id}));if(first){loaded='';draw()}else form()},fail));
   unsubscribers.push(...subs); draw();
 };
 const saveCfg=async patch=>{try{await setDoc(doc(colRef('rosterMonths'),month()),patch,{merge:true})}catch(e){say('الإعدادات ما اتحفظتش.')}};
@@ -2689,14 +2750,8 @@ $('rs-toggle').onclick=()=>{
 };
 $('rs-wizard').onclick=()=>{
   if($('rs-kind').value==='r')return say('التوزيع ده لأصحاب النبطشيات بس.');
-  const w=+$('rs-fix').value, lv={};
-  for(const [k,v] of Object.entries(leave))if(v==='اعتيادي'||v==='إجازة')lv[k]=v;
-  for(let k=month()+'-01';k.startsWith(month());k=add(k,1)){
-    if(day(k)===w||day(k)===5||official(k))continue;
-    if(String(day(k))===$('rs-woff').value)lv[k]=lv[k]||'أوف';
-    if(String(day(k))===$('rs-wwork').value)lv[k]=lv[k]||'شغل';
-  }
-  offs=[];leave=lv;duties=fill(w,+$('rs-fixh').value,[1],[],lv);$('rs-type').value='f';cur=-1;pick='';form();
+  const g=gen(dates(+$('rs-fix').value),+$('rs-fixh').value,$('rs-woff').value,$('rs-wwork').value,owner(),leave);
+  offs=[];leave=g.leave;duties=g.duties;$('rs-type').value='f';cur=-1;pick='';form();
   say('راجع التوزيع في التقويم.');
   $('rs-msg').insertAdjacentHTML('beforeend',' <button type="button" class="go" id="rs-ok">موافق وسجل</button> <button type="button" id="rs-edit">أعدّل الأول</button>');
   $('rs-ok').onclick=()=>$('rs-save').click();
@@ -2729,7 +2784,7 @@ $('rs-defall').onclick=async()=>{
 async function write(uid,data){
   const id=docId(uid), batch=writeBatch(db), list=[...data.duties].sort((a,b)=>a.d.localeCompare(b.d));
   batch.set(doc(colRef('roster'),id),{...data,uid,ph:ph(),month:month(),duties:list,at:serverTimestamp()});
-  batch.set(doc(colRef('rosterDuty'),id),{uid,month:month(),name:data.name,days:list.filter(x=>x.h!==6).map(x=>x.d)});
+  batch.set(doc(colRef('rosterDuty'),id),{uid,month:month(),name:data.name,days:list.filter(x=>x.h!==6).map(x=>x.d),rests:list.flatMap(x=>x.rests)});
   batch.set(doc(colRef('rosterLog')),{uid,name:data.name,month:month(),byUid:me.uid,byName:me.name,at:serverTimestamp()});
   await batch.commit();
 }
@@ -2776,7 +2831,7 @@ $('rs-save').onclick=async()=>{
   if(name.split(' ').length<3)return say('اكتب الاسم ثلاثي.');
   if(!code)return say('اكتب الكود.');
   try{
-    const shift=$('rs-fixed').checked?{w:$('rs-fix').value,h:$('rs-fixh').value,off:$('rs-woff').value,work:$('rs-wwork').value}:(latest().get(uid)?.shift||people().find(p=>p.uid===uid)?.shift||null);
+    const shift=$('rs-fixed').checked?{w:$('rs-fix').value,h:$('rs-fixh').value,off:$('rs-woff').value,work:$('rs-wwork').value}:null;
     await write(uid,{shift,name,code,off:offs,kind:$('rs-kind').value,type:$('rs-type').value,fix:$('rs-fix').value,fixh:$('rs-fixh').value,leave,duties});
     if(!target)try{code===(me.username||'')?localStorage.removeItem('rs-code_'+me.uid):localStorage.setItem('rs-code_'+me.uid,code)}catch{}
     say('اتسجل ✓'+(duties.some(x=>x.rests.length<need(x))?' (لسه فيه بدلات ناقصة)':''));
@@ -2810,6 +2865,9 @@ let bookDate = getTodayStr();
 $('log-table-body').addEventListener('click', async e => {
   const t = e.target.dataset;
   if (t.more) { logDays += 2; renderLogTable(); }
+  const dayRow = e.target.closest('.day-row');
+  if (dayRow && !e.target.closest('button')) setDayOpen(dayRow, !dayRow.dataset.open);
+  if (dayRow && t.view) setDayOpen(dayRow, true);
   if (t.book) { bookDate = t.book; $('book-file').click(); }
   if (t.view) {
     const box = $('log-table-body').querySelector(`[data-box="${t.view}"]`);
@@ -2850,6 +2908,9 @@ async function purgeImages() {
   const d = new Date(); d.setMonth(d.getMonth() - 3);
   try {
     const old = await getDocs(query(colRef('daybook'), where('date', '<', d.toISOString().slice(0, 10))));
+    if (!old.docs.length || localStorage.getItem('purge-asked') === getTodayStr()) return;
+    localStorage.setItem('purge-asked', getTodayStr());
+    if (!confirm(`فيه ${old.docs.length} صورة دفتر أقدم من 3 شهور. تمسحها نهائياً؟ لو محتاجها دوس إلغاء.`)) return;
     for (const x of old.docs) await deleteDoc(x.ref);
   } catch (e) { console.warn(e); }
 }
@@ -2918,8 +2979,36 @@ $('pf-pass').onclick = async () => {
   } catch (e) { console.error(e); msg('حصلت مشكلة، بلغ الأدمن'); }
 };
 }
+        setInterval(rollDay, 30000);
+        document.addEventListener('visibilitychange', rollDay);
+        window.addEventListener('scroll', () => $('to-top').classList.toggle('hidden', scrollY < 600), { passive: true });
+        $('to-top').addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
         bootstrap();
     </script>
+<button type="button" id="to-top" class="hidden" aria-label="لفوق">↑</button>
+<style>
+#to-top{position:fixed;left:14px;bottom:20px;z-index:34;width:44px;height:44px;border-radius:50%;background:#1d4ed8;color:#fff;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.day-badge{display:inline-block;color:#fff;font-size:11px;border-radius:8px;padding:1px 7px}
+#log-table .day-row{background:#e0f2fe;font-weight:700;cursor:pointer}
+#log-table tr.off{display:none!important}
+#log-table tr.fresh{animation:fresh 6s ease-out}
+@keyframes fresh{0%,60%{background:#fef08a}100%{background:transparent}}
+@media screen and (min-width:641px){#log-wrap{max-height:70vh;overflow:auto}#log-table thead th{position:sticky;top:0;background:#f8fafc;z-index:4}}
+@media screen and (max-width:640px){
+#to-top{bottom:84px}
+#log-card{overflow:visible}
+#log-wrap{overflow:visible}
+#log-table,#log-table tbody{display:block;width:100%}
+#log-table thead{display:none}
+#log-table tr,#log-table td{display:block}
+#log-table td{padding:2px 0;text-align:right;border:0}
+#log-table .dh-x,#log-table .c-num,#log-table .c-date{display:none}
+#log-table .day-row{display:grid;grid-template-columns:1fr auto;grid-template-areas:"date date" "label count" "act act";position:sticky;top:0;z-index:5;padding:8px 12px;border-top:2px solid #7dd3fc}
+#log-table .dh-date{grid-area:date}#log-table .dh-label{grid-area:label}#log-table .dh-count{grid-area:count;color:#1d4ed8}#log-table .dh-act{grid-area:act}
+#log-table .log-row{display:grid;grid-template-columns:1fr auto;grid-template-areas:"item qty" "who who" "note note" "act act";column-gap:10px;margin:8px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+#log-table .c-item{grid-area:item;font-size:15px}#log-table .c-qty{grid-area:qty;font-size:20px}#log-table .c-who{grid-area:who;font-size:12px;color:#475569}#log-table .c-note{grid-area:note;font-size:12px}#log-table .c-act{grid-area:act;text-align:left}
+}
+</style>
 <div id="print-area"></div>
 </body>
 </html>
