@@ -78,7 +78,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
 }
 </style>
 <style>
-#chat-bar{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+#chat-bar{display:none!important;align-items:center;gap:10px;width:100%;text-align:right;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
 #chat-last{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#64748b;font-size:13px}
 #chat-badge{background:#dc2626;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
 #chat-panel{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;z-index:45;flex-direction:column;background:#f1f5f9;max-width:640px;margin:0 auto}
@@ -160,6 +160,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                     التقارير
                 </button>
                 <button data-tab="users" class="tab-btn hidden px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-sky-100/80">المستخدمين</button>
+<button type="button" id="chat-tab" class="px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-sky-100/80">💬 الرسائل <span id="chat-badge" class="hidden"></span></button>
 <button data-tab="roster" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-sky-100/80">جدول الأشغال والنبطشيات</button>
             </div>
         </nav>
@@ -176,8 +177,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
 
         <!-- TAB 1: DAILY DISPENSING -->
         <section id="tab-daily" class="tab-panel space-y-6">
-<div id="today-total" class="rounded-2xl bg-sky-50 border border-sky-200 p-3 font-bold"></div>
-<div class="rounded-2xl bg-white border border-slate-200 p-3 text-sm">صورة الدفتر اليومي (اختياري): <input type="file" id="book-file" accept="image/*"> <button type="button" id="book-show" class="border rounded-lg px-3 py-1">عرض صور النهارده</button><div id="book-list"></div></div>
+<input type="file" id="book-file" accept="image/*" class="hidden">
 <div id="backup-reminder" class="hidden rounded-2xl border border-violet-300 bg-violet-50 text-violet-900 p-4">
     <p class="font-bold" id="backup-text"></p>
     <div class="flex gap-2 mt-3">
@@ -187,7 +187,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
 </div>
 <div id="announcements"></div>
 <button type="button" id="new-ann" class="hidden w-full rounded-xl border border-dashed border-rose-300 bg-white text-rose-700 font-bold text-sm py-2">📢 إعلان جديد</button>
-<button type="button" id="chat-bar"><b class="text-sm" style="white-space:nowrap">💬 الشات</b><span id="chat-last">لا توجد رسائل</span><span id="chat-badge" class="hidden"></span></button>
+<button type="button" id="chat-bar"><b class="text-sm" style="white-space:nowrap">💬 الشات</b><span id="chat-last">لا توجد رسائل</span></button>
 <button type="button" id="short-alert" class="hidden w-full text-right rounded-2xl border border-amber-300 bg-amber-50 text-amber-800 font-bold p-4"></button>
             <!-- Summary Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -1173,8 +1173,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
         }
 
         function renderQuick() {
-            const todayItems = new Set(state.dispenseLogs.filter(l => l.date === getTodayStr()).map(l => l.itemName));
-            $('today-total').textContent = 'إجمالي الأصناف المنصرفة النهارده: ' + todayItems.size + ' صنف';
+
             const maps = computeMaps(), count = {};
             const short = state.items.filter(i => remainingOf(i, maps) <= minFor(i)).length;
             $('short-alert').textContent = `تنبيه: ${short} صنف وصل للحد الأدنى. اضغط لعرضها`;
@@ -1212,6 +1211,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             $('stat-items-count').textContent = state.items.length;
         }
 
+        let logDays = 2;
         function renderLogTable() {
             const search = $('log-search').value.trim().toLowerCase();
             const dateFilter = $('log-date-filter').value;
@@ -1219,7 +1219,13 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 (!dateFilter || e.date === dateFilter) &&
                 (!search || [e.itemName, e.note, e.byName].some(v => (v || '').toLowerCase().includes(search))));
             $('log-empty-state').classList.toggle('hidden', rows.length > 0);
-            $('log-table-body').innerHTML = rows.map((e, i) => `
+            const days = [...new Set(rows.map(e => e.date))].sort().reverse();
+            const shown = dateFilter || search ? days : days.slice(0, logDays);
+            let n = 0;
+            $('log-table-body').innerHTML = shown.map(d => {
+                const count = new Set(viewed('logs').filter(e => e.date === d).map(e => e.itemName)).size;
+                return `<tr><td colspan="7" class="px-4 py-2 text-sm"><button type="button" data-book="${esc(d)}" class="border rounded-lg px-3 py-1">📷 ارفع صورة الدفتر</button> <button type="button" data-view="${esc(d)}" class="border rounded-lg px-3 py-1">عرض الصور</button><div></div></td></tr>
+<tr class="bg-sky-100 font-bold"><td colspan="7" class="px-4 py-2">إجمالي الأصناف المنصرفة يوم ${esc(d)}: ${count} صنف</td></tr>` + rows.filter(e => e.date === d).map(e => { const i = n++; return `
                 <tr class="hover:bg-slate-50">
                     <td class="px-4 py-3 text-slate-400">${i + 1}</td>
                     <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${esc(e.date)}</td>
@@ -1228,7 +1234,8 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                     <td class="px-4 py-3 text-slate-500">${esc(e.note || '—')}</td>
                     <td class="px-4 py-3 whitespace-nowrap">${esc(e.byName || '—')}${editedNote(e)}</td>
                     <td class="px-4 py-3 text-center whitespace-nowrap">${actionButtons('log', e)}</td>
-                </tr>`).join('');
+                </tr>`; }).join('');
+            }).join('') + (days.length > shown.length ? '<tr><td colspan="7" class="p-3 text-center"><button type="button" data-more="1" class="border rounded-lg px-4 py-2 font-bold">عرض المزيد</button></td></tr>' : '');
         }
 
         function renderTxTable() {
@@ -1644,7 +1651,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
         }
 
         function applyPermissions() {
-            window.rosterSync?.();
+            window.rosterSync?.(); window.avatarSync?.();
             const show = (el, yes) => el.classList.toggle('hidden', !yes);
             const tab = n => document.querySelector(`.tab-btn[data-tab="${n}"]`);
             const allowed = REPORTS.filter(reportAllowed);
@@ -2795,25 +2802,45 @@ $('list-btn').onclick = () => {
   $('item-list').classList.toggle('hidden');
 };
 $('item-list').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; $('disp-item').value = b.dataset.n; $('item-list').classList.add('hidden'); renderHint(); $('disp-qty').focus(); };
+let bookDate = getTodayStr();
+$('log-table-body').addEventListener('click', async e => {
+  const t = e.target.dataset;
+  if (t.more) { logDays += 2; renderLogTable(); }
+  if (t.book) { bookDate = t.book; $('book-file').click(); }
+  if (t.view) {
+    const box = e.target.parentElement.querySelector('div');
+    try {
+      const s = await once(query(colRef('daybook'), where('pharmacy', '==', current), where('date', '==', t.view)));
+      box.innerHTML = s.docs.map(d => `<p>${esc(d.data().name)}</p><img src="${esc(d.data().img)}" alt="صفحة الدفتر" class="max-w-full">`).join('') || 'مفيش صور لليوم ده';
+    } catch (err) { console.error(err); box.textContent = 'تعذر عرض الصور'; }
+  }
+});
 $('book-file').onchange = async () => {
   const f = $('book-file').files[0]; if (!f) return;
   try {
     const img = await shrink(f, 1400);
     if (img.length > 900000) throw new Error('big');
-    await setDoc(doc(colRef('daybook'), `${current}_${getTodayStr()}_${Date.now()}`), { uid: me.uid, name: me.name, pharmacy: current, date: getTodayStr(), img });
+    await setDoc(doc(colRef('daybook'), `${current}_${bookDate}_${Date.now()}`), { uid: me.uid, name: me.name, pharmacy: current, date: bookDate, img });
     alert('اترفعت صورة الدفتر');
   } catch (e) { console.error(e); alert('الصورة ما اترفعتش'); }
   $('book-file').value = '';
 };
-$('book-show').onclick = async () => {
-  try {
-    const s = await once(query(colRef('daybook'), where('pharmacy', '==', current), where('date', '==', getTodayStr())));
-    $('book-list').innerHTML = s.docs.map(d => `<p>${esc(d.data().name)}</p><img src="${esc(d.data().img)}" alt="صفحة الدفتر" class="max-w-full">`).join('') || 'مفيش صور النهارده';
-  } catch (e) { console.error(e); $('book-list').textContent = 'تعذر عرض الصور'; }
+// ترتيب أعلى الصفحة
+$('tab-daily').prepend(...['announcements', 'new-ann', 'rs-today', 'rs-news', 'short-alert', 'backup-reminder'].map($));
+$('chat-tab').onclick = () => $('chat-bar').click();
+// الصورة جنب الاسم
+const face = (photo, g) => photo || 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#e0f2fe"/><text x="20" y="29" font-size="26" text-anchor="middle">${g === 'f' ? '👩‍⚕️' : g === 'm' ? '👨‍⚕️' : '👤'}</text></svg>`);
+$('who').insertAdjacentHTML('beforebegin', '<img id="my-av" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;cursor:pointer">');
+$('my-av').src = face();
+$('my-av').onclick = () => $('who').click();
+let avatarFor = '';
+window.avatarSync = () => {
+  if (avatarFor === me.uid) return; avatarFor = me.uid;
+  unsubscribers.push(onSnapshot(query(colRef('profiles'), where('uid', '==', me.uid)), s => { const p = s.docs[0]?.data(); $('my-av').src = face(p?.photo, p?.gender); }, console.warn));
 };
 document.body.insertAdjacentHTML('beforeend', `<div id="pf" class="hidden" style="position:fixed;inset:0;z-index:60;background:#0008;overflow:auto;padding:16px"><div class="bg-white rounded-2xl p-4 space-y-2 mx-auto" style="max-width:480px">
 <button type="button" id="pf-x" class="border rounded-lg px-3">إغلاق</button><h3 class="font-bold">ملفي الشخصي (كله اختياري)</h3><img id="pf-img" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover"><input type="file" id="pf-photo" accept="image/*">
-<input id="pf-phone" inputmode="tel" placeholder="رقم الموبايل" class="w-full border rounded-lg p-2"><input id="pf-user" placeholder="يوزر جديد (يتنفذ بعد موافقة الأدمن)" class="w-full border rounded-lg p-2">
+<select id="pf-gender" class="w-full border rounded-lg p-2"><option value="">النوع</option><option value="m">ذكر</option><option value="f">أنثى</option></select><input id="pf-phone" inputmode="tel" placeholder="رقم الموبايل" class="w-full border rounded-lg p-2"><input id="pf-user" placeholder="يوزر جديد (يتنفذ بعد موافقة الأدمن)" class="w-full border rounded-lg p-2">
 <button type="button" id="pf-save" class="border rounded-lg px-3 py-1 font-bold">احفظ</button>
 <input type="text" autocomplete="off" id="pf-old" placeholder="الباسورد الحالي" class="w-full border rounded-lg p-2"><input type="text" autocomplete="new-password" id="pf-new" placeholder="الباسورد الجديد (6 على الأقل)" class="w-full border rounded-lg p-2"><button type="button" id="pf-pass" class="border rounded-lg px-3 py-1">غيّر الباسورد</button>
 <p id="pf-msg" class="font-bold text-sky-700"></p><div id="pf-mine" class="text-sm"></div></div></div>`);
@@ -2825,7 +2852,7 @@ $('who').onclick = async () => {
   try {
     const all = (await once(me.isAdmin ? colRef('profiles') : query(colRef('profiles'), where('uid', '==', me.uid)))).docs.map(d => d.data());
     const p = all.find(x => x.uid === me.uid);
-    if (p) { photo = p.photo || ''; $('pf-phone').value = p.phone || ''; $('pf-user').value = p.wantUsername || ''; if (photo) $('pf-img').src = photo; }
+    if (p) { photo = p.photo || ''; $('pf-gender').value = p.gender || ''; $('pf-phone').value = p.phone || ''; $('pf-user').value = p.wantUsername || ''; if (photo) $('pf-img').src = photo; }
     const mine = (await once(query(colRef('roster'), where('uid', '==', me.uid)))).docs.map(d => d.data()).sort((a, b) => b.month.localeCompare(a.month));
     $('pf-mine').innerHTML = '<h4 class="font-bold">جداولي</h4>' + (mine.map(r => `<p>${esc(r.month)}: ${r.duties.map(d => esc(d.d.slice(5)) + ' (بدلات: ' + d.rests.map(k => esc(k.slice(5))).join('، ') + ')').join(' | ') || 'أيام عادية'}</p>`).join('') || '<p>لسه مفيش</p>')
       + (me.isAdmin ? '<h4 class="font-bold">بيانات المستخدمين</h4>' + all.map(x => `<p>${x.photo ? `<img src="${esc(x.photo)}" alt="" style="width:36px;height:36px;border-radius:50%;display:inline"> ` : ''}${esc(x.name)}: ${esc(x.phone || '-')}${x.wantUsername ? ' | طالب يوزر: ' + esc(x.wantUsername) : ''}</p>`).join('') : '');
@@ -2834,7 +2861,7 @@ $('who').onclick = async () => {
 $('pf-x').onclick = () => { $('pf').classList.add('hidden'); $('pf-old').value = $('pf-new').value = ''; $('pf-old').type = $('pf-new').type = 'text'; };
 $('pf-photo').onchange = async () => { const f = $('pf-photo').files[0]; if (f) { photo = await shrink(f, 300); $('pf-img').src = photo; } };
 $('pf-save').onclick = async () => {
-  try { await setDoc(doc(colRef('profiles'), me.uid), { uid: me.uid, name: me.name, photo, phone: $('pf-phone').value.trim(), wantUsername: $('pf-user').value.trim().toLowerCase() }); msg('اتحفظ'); }
+  try { await setDoc(doc(colRef('profiles'), me.uid), { uid: me.uid, name: me.name, photo, gender: $('pf-gender').value, phone: $('pf-phone').value.trim(), wantUsername: $('pf-user').value.trim().toLowerCase() }); msg('اتحفظ'); }
   catch (e) { console.error(e); msg('ما اتحفظش'); }
 };
 $('pf-pass').onclick = async () => {
