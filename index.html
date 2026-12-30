@@ -176,6 +176,8 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
 
         <!-- TAB 1: DAILY DISPENSING -->
         <section id="tab-daily" class="tab-panel space-y-6">
+<div id="today-total" class="rounded-2xl bg-sky-50 border border-sky-200 p-3 font-bold"></div>
+<div class="rounded-2xl bg-white border border-slate-200 p-3 text-sm">صورة الدفتر اليومي (اختياري): <input type="file" id="book-file" accept="image/*"> <button type="button" id="book-show" class="border rounded-lg px-3 py-1">عرض صور النهارده</button><div id="book-list"></div></div>
 <div id="backup-reminder" class="hidden rounded-2xl border border-violet-300 bg-violet-50 text-violet-900 p-4">
     <p class="font-bold" id="backup-text"></p>
     <div class="flex gap-2 mt-3">
@@ -234,6 +236,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                         <label for="disp-item" class="block text-sm font-semibold text-slate-700 mb-1">اسم الصنف (ابحث أو اختر)</label>
                         <input type="text" id="disp-item" placeholder="اكتب اسم الصنف..." required autocomplete="off" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                         <div style="position:relative"><div id="suggest" class="hidden"></div></div>
+<button type="button" id="list-btn" class="mt-1 rounded-lg border border-slate-300 px-3 py-1 text-sm font-bold">قائمة الأصناف (الأكثر صرفاً)</button><div id="item-list" class="hidden max-h-60 overflow-y-auto rounded-xl border border-slate-200"></div>
 <p id="disp-hint" class="text-xs font-bold mt-1"></p>
                     </div>
                     <div class="lg:col-span-2">
@@ -1146,10 +1149,15 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
         }
 
         const plain = v => String(v).trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+        function nearness(q, name) {
+            const dist = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = c; } return p[b.length]; };
+            return Math.min(...[name, ...name.split(' ')].flatMap(w => [w.slice(0, q.length - 1), w.slice(0, q.length), w.slice(0, q.length + 1)].map(t => dist(q, t))));
+        }
         function renderSuggest() {
             const q = plain($('disp-item').value);
             let list = q ? state.items.filter(i => plain(i.name).startsWith(q)) : [];
             if (q && !list.length) list = state.items.filter(i => plain(i.name).includes(q));
+            if (q.length >= 3 && !list.length) list = state.items.map(i => ({ i, d: nearness(q, plain(i.name)) })).filter(x => x.d <= (q.length > 5 ? 2 : 1)).sort((a, b) => a.d - b.d).slice(0, 6).map(x => x.i);
             if (list.length === 1 && list[0].name === $('disp-item').value.trim()) list = [];
             const maps = computeMaps();
             $('suggest').innerHTML = list.map(i => `<button type="button" data-pick="${esc(i.name)}"><span>${esc(i.name)}</span><span class="text-slate-400">${remainingOf(i, maps)}</span></button>`).join('');
@@ -1165,6 +1173,8 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
         }
 
         function renderQuick() {
+            const todayItems = new Set(state.dispenseLogs.filter(l => l.date === getTodayStr()).map(l => l.itemName));
+            $('today-total').textContent = 'إجمالي الأصناف المنصرفة النهارده: ' + todayItems.size + ' صنف';
             const maps = computeMaps(), count = {};
             const short = state.items.filter(i => remainingOf(i, maps) <= minFor(i)).length;
             $('short-alert').textContent = `تنبيه: ${short} صنف وصل للحد الأدنى. اضغط لعرضها`;
@@ -2587,7 +2597,14 @@ const wsel=(c,v)=>`<select data-${c}><option value="">-</option>${WD.map((d,i)=>
 function team(){
   const last=latest(),done=new Set(people().map(p=>p.uid));
   $('rs-grid').innerHTML='<tr><th>الاسم</th><th>النبطشية</th><th>الأوف</th><th>شغل 6 ساعات</th></tr>'+[...known()].map(([u,n])=>{const sh=last.get(u)?.shift;return `<tr data-uid="${esc(u)}"><td><label><input type="checkbox" ${sh&&!done.has(u)?'checked':''}> ${esc(n)}${done.has(u)?' ✓':''}</label></td><td>${wsel('w',sh?.w)}</td><td>${wsel('o',sh?.off)}</td><td>${wsel('s',sh?.work)}</td></tr>`}).join('');
+  sortTeam();
 }
+function sortTeam(){
+  const first=day(month()+'-01'), rank=r=>{const w=r.querySelector('[data-w]').value;return w===''?7:(+w-first+7)%7};
+  const rows=[...$('rs-grid').querySelectorAll('tr[data-uid]')];
+  rows.sort((a,b)=>rank(a)-rank(b)).forEach(r=>r.parentElement.appendChild(r));
+}
+$('rs-grid').onchange=e=>{if(e.target.matches('[data-w]'))sortTeam()};
 async function saveMany(list){
   let ok=0;const bad=[],done=new Map(people().map(p=>[p.uid,p]));
   const dup=list.filter(a=>done.has(a.uid)).length;
@@ -2669,7 +2686,10 @@ $('rs-wizard').onclick=()=>{
     if(String(day(k))===$('rs-wwork').value)lv[k]=lv[k]||'شغل';
   }
   offs=[];leave=lv;duties=fill(w,+$('rs-fixh').value,[1],[],lv);$('rs-type').value='f';cur=-1;pick='';form();
-  say('اتوزع. دوس على أي يوم لو عايز تعدله، وبعدين "سجل".');
+  say('راجع التوزيع في التقويم.');
+  $('rs-msg').insertAdjacentHTML('beforeend',' <button type="button" class="go" id="rs-ok">موافق وسجل</button> <button type="button" id="rs-edit">أعدّل الأول</button>');
+  $('rs-ok').onclick=()=>$('rs-save').click();
+  $('rs-edit').onclick=()=>{mode='m';view();say('اختار النوع ودوس على اليوم اللي عايز تعدله، وبعدين "سجل".')};
 };
 $('rs-xls').onclick=()=>{
   if(!can('roster'))return;
@@ -2764,6 +2784,67 @@ $('rs-word').onclick=()=>{
   if(!can('roster'))return;
   const page='<html><head><meta charset="utf-8"><style>@page S{size:842pt 595pt;mso-page-orientation:landscape;margin:24pt}div.S{page:S}td,th{border:1px solid #000;text-align:center;font-size:8pt;white-space:pre-line}.c-n{background:#f6a99a}.c-h{background:#ffcf99}.c-v{background:#d7c2f0}.c-b{background:#b9e39b}.c-o{background:#c9d1d8}.c-w{background:#9fd8e8}.c-l{background:#f7df6e}.c-j{background:#f5b5d9}.c-s{background:#ffffff}</style></head><body dir="rtl"><div class="S">'+[1,2].map(sheet).join('<br style="page-break-before:always">').replace(/\n(?=[^<]*<\/t[dh]>)/g,'<br>')+'</div></body></html>';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',page],{type:'application/msword'}));a.download='jadwal-'+month()+'.doc';a.click();
+};
+}
+{
+const once = q => new Promise((ok, no) => { let u; u = onSnapshot(q, s => { ok(s); setTimeout(() => u()); }, no); });
+const shrink = async (f, max) => { const b = await createImageBitmap(f), k = Math.min(1, max / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .7); };
+$('list-btn').onclick = () => {
+  const n = {}; state.dispenseLogs.forEach(l => n[l.itemName] = (n[l.itemName] || 0) + 1);
+  $('item-list').innerHTML = [...state.items].sort((a, b) => (n[b.name] || 0) - (n[a.name] || 0)).map(i => `<button type="button" class="block w-full text-right px-3 py-2 border-b" data-n="${esc(i.name)}">${esc(i.name)} <span class="text-slate-400">(${n[i.name] || 0})</span></button>`).join('');
+  $('item-list').classList.toggle('hidden');
+};
+$('item-list').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; $('disp-item').value = b.dataset.n; $('item-list').classList.add('hidden'); renderHint(); $('disp-qty').focus(); };
+$('book-file').onchange = async () => {
+  const f = $('book-file').files[0]; if (!f) return;
+  try {
+    const img = await shrink(f, 1400);
+    if (img.length > 900000) throw new Error('big');
+    await setDoc(doc(colRef('daybook'), `${current}_${getTodayStr()}_${Date.now()}`), { uid: me.uid, name: me.name, pharmacy: current, date: getTodayStr(), img });
+    alert('اترفعت صورة الدفتر');
+  } catch (e) { console.error(e); alert('الصورة ما اترفعتش'); }
+  $('book-file').value = '';
+};
+$('book-show').onclick = async () => {
+  try {
+    const s = await once(query(colRef('daybook'), where('pharmacy', '==', current), where('date', '==', getTodayStr())));
+    $('book-list').innerHTML = s.docs.map(d => `<p>${esc(d.data().name)}</p><img src="${esc(d.data().img)}" alt="صفحة الدفتر" class="max-w-full">`).join('') || 'مفيش صور النهارده';
+  } catch (e) { console.error(e); $('book-list').textContent = 'تعذر عرض الصور'; }
+};
+document.body.insertAdjacentHTML('beforeend', `<div id="pf" class="hidden" style="position:fixed;inset:0;z-index:60;background:#0008;overflow:auto;padding:16px"><div class="bg-white rounded-2xl p-4 space-y-2 mx-auto" style="max-width:480px">
+<button type="button" id="pf-x" class="border rounded-lg px-3">إغلاق</button><h3 class="font-bold">ملفي الشخصي (كله اختياري)</h3><img id="pf-img" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover"><input type="file" id="pf-photo" accept="image/*">
+<input id="pf-phone" inputmode="tel" placeholder="رقم الموبايل" class="w-full border rounded-lg p-2"><input id="pf-user" placeholder="يوزر جديد (يتنفذ بعد موافقة الأدمن)" class="w-full border rounded-lg p-2">
+<button type="button" id="pf-save" class="border rounded-lg px-3 py-1 font-bold">احفظ</button>
+<input type="password" id="pf-old" placeholder="الباسورد الحالي" class="w-full border rounded-lg p-2"><input type="password" id="pf-new" placeholder="الباسورد الجديد (6 على الأقل)" class="w-full border rounded-lg p-2"><button type="button" id="pf-pass" class="border rounded-lg px-3 py-1">غيّر الباسورد</button>
+<p id="pf-msg" class="font-bold text-sky-700"></p><div id="pf-mine" class="text-sm"></div></div></div>`);
+let photo = '';
+const msg = t => $('pf-msg').textContent = t;
+$('who').style.cursor = 'pointer';
+$('who').onclick = async () => {
+  $('pf').classList.remove('hidden'); msg(''); photo = ''; $('pf-phone').value = $('pf-user').value = ''; $('pf-img').removeAttribute('src'); $('pf-mine').innerHTML = '';
+  try {
+    const all = (await once(me.isAdmin ? colRef('profiles') : query(colRef('profiles'), where('uid', '==', me.uid)))).docs.map(d => d.data());
+    const p = all.find(x => x.uid === me.uid);
+    if (p) { photo = p.photo || ''; $('pf-phone').value = p.phone || ''; $('pf-user').value = p.wantUsername || ''; if (photo) $('pf-img').src = photo; }
+    const mine = (await once(query(colRef('roster'), where('uid', '==', me.uid)))).docs.map(d => d.data()).sort((a, b) => b.month.localeCompare(a.month));
+    $('pf-mine').innerHTML = '<h4 class="font-bold">جداولي</h4>' + (mine.map(r => `<p>${esc(r.month)}: ${r.duties.map(d => esc(d.d.slice(5)) + ' (بدلات: ' + d.rests.map(k => esc(k.slice(5))).join('، ') + ')').join(' | ') || 'أيام عادية'}</p>`).join('') || '<p>لسه مفيش</p>')
+      + (me.isAdmin ? '<h4 class="font-bold">بيانات المستخدمين</h4>' + all.map(x => `<p>${x.photo ? `<img src="${esc(x.photo)}" alt="" style="width:36px;height:36px;border-radius:50%;display:inline"> ` : ''}${esc(x.name)}: ${esc(x.phone || '-')}${x.wantUsername ? ' | طالب يوزر: ' + esc(x.wantUsername) : ''}</p>`).join('') : '');
+  } catch (e) { console.error(e); msg('تعذر تحميل البيانات'); }
+};
+$('pf-x').onclick = () => $('pf').classList.add('hidden');
+$('pf-photo').onchange = async () => { const f = $('pf-photo').files[0]; if (f) { photo = await shrink(f, 300); $('pf-img').src = photo; } };
+$('pf-save').onclick = async () => {
+  try { await setDoc(doc(colRef('profiles'), me.uid), { uid: me.uid, name: me.name, photo, phone: $('pf-phone').value.trim(), wantUsername: $('pf-user').value.trim().toLowerCase() }); msg('اتحفظ'); }
+  catch (e) { console.error(e); msg('ما اتحفظش'); }
+};
+$('pf-pass').onclick = async () => {
+  const pass = $('pf-new').value; if (pass.length < 6) return msg('الباسورد 6 على الأقل');
+  try { await signInWithEmailAndPassword(auth, auth.currentUser.email, $('pf-old').value); } catch { return msg('الباسورد الحالي غلط'); }
+  try {
+    await updatePassword(auth.currentUser, pass);
+    if (!me.isAdmin) await setDoc(doc(secretCol(), me.uid), { password: pass });
+    $('pf-old').value = $('pf-new').value = ''; msg('الباسورد اتغير');
+  } catch (e) { console.error(e); msg('حصلت مشكلة، بلغ الأدمن'); }
 };
 }
         bootstrap();
