@@ -168,10 +168,18 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
         <!-- Toast Notifications -->
+        <div id="net-bar" class="hidden fixed top-0 inset-x-0 z-[70] bg-rose-700 text-white text-sm font-bold text-center px-4 py-3 shadow-lg" role="alert"></div>
         <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
         <!-- TAB 1: DAILY DISPENSING -->
         <section id="tab-daily" class="tab-panel space-y-6">
+<div id="backup-reminder" class="hidden rounded-2xl border border-violet-300 bg-violet-50 text-violet-900 p-4">
+    <p class="font-bold" id="backup-text"></p>
+    <div class="flex gap-2 mt-3">
+        <button type="button" id="backup-now" class="px-4 py-2 rounded-xl bg-violet-700 text-white text-sm font-bold">نزّل نسخة دلوقتي</button>
+        <button type="button" id="backup-later" class="px-4 py-2 rounded-xl bg-white border border-violet-300 text-sm font-bold">بعدين</button>
+    </div>
+</div>
 <div id="announcements"></div>
 <button type="button" id="new-ann" class="hidden w-full rounded-xl border border-dashed border-rose-300 bg-white text-rose-700 font-bold text-sm py-2">📢 إعلان جديد</button>
 <button type="button" id="chat-bar"><b class="text-sm" style="white-space:nowrap">💬 الشات</b><span id="chat-last">لا توجد رسائل</span><span id="chat-badge" class="hidden"></span></button>
@@ -323,7 +331,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
         </section>
 
         <section id="tab-reports" class="tab-panel hidden space-y-4">
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"><button type="button" data-rep="monthly" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">المنصرف الشهري</button><button type="button" data-rep="range" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">تقرير فترة ويومي</button><button type="button" data-rep="shortage" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">النواقص</button><button type="button" data-rep="summary" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">المجمع للصيدليات</button><button type="button" data-rep="audit" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">سجل التعديلات</button><button type="button" data-rep="backup" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">تصدير ونسخ احتياطي</button></div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2"><button type="button" data-rep="monthly" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">المنصرف الشهري</button><button type="button" data-rep="range" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">تقرير فترة ويومي</button><button type="button" data-rep="shortage" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">النواقص</button><button type="button" data-rep="order" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">اقتراح الطلبية</button><button type="button" data-rep="summary" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">المجمع للصيدليات</button><button type="button" data-rep="audit" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">سجل التعديلات</button><button type="button" data-rep="backup" class="rep-btn rounded-xl border px-3 py-2.5 text-sm font-bold">تصدير ونسخ احتياطي</button></div>
         <!-- TAB 3: MONTHLY REPORT -->
         <section id="tab-monthly" class="rep-panel space-y-6">
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -419,6 +427,18 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
         <section id="tab-shortage" class="rep-panel hidden space-y-4">
             <button type="button" id="print-short" data-needs="export" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">طباعة النواقص</button>
             <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-sm text-right"><thead class="bg-slate-50"><tr><th class="px-4 py-3">الصنف</th><th class="px-4 py-3 text-center">المتبقي</th><th class="px-4 py-3 text-center">الحد الأدنى</th></tr></thead><tbody id="short-body" class="divide-y divide-slate-100"></tbody></table></div>
+        </section>
+        <section id="tab-order" class="rep-panel hidden space-y-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+                <div class="flex flex-wrap gap-3 items-center">
+                    <label class="text-sm font-bold" for="order-cover">طلبية تكفي</label>
+                    <select id="order-cover" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"><option value="14">أسبوعين</option><option value="30" selected>شهر</option><option value="60">شهرين</option></select>
+                    <button type="button" id="order-print" data-needs="export" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">طباعة</button>
+                    <button type="button" id="order-export" data-needs="export" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">تصدير CSV</button>
+                </div>
+                <p id="order-note" class="text-xs text-slate-500"></p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-sm text-right"><thead class="bg-slate-50"><tr><th class="px-2 py-3">الصنف</th><th class="px-2 py-3 text-center">المتبقي</th><th class="px-2 py-3 text-center">المنصرف</th><th class="px-2 py-3 text-center">المقترح</th></tr></thead><tbody id="order-body" class="divide-y divide-slate-100"></tbody></table></div>
         </section>
         <section id="tab-summary" class="rep-panel hidden space-y-4">
             <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-wrap gap-3 items-center">
@@ -810,8 +830,22 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             openModal('confirm-modal');
         }
 
+        function netBar(text) {
+            $('net-bar').textContent = text || '';
+            $('net-bar').classList.toggle('hidden', !text);
+        }
+        const OFFLINE_TEXT = 'مفيش نت دلوقتي. متسجلش حاجة لحد ما يرجع';
+        const watchNet = () => netBar(navigator.onLine ? '' : OFFLINE_TEXT);
+
         async function run(task, okMessage) {
+            if (!navigator.onLine) {
+                setSyncStatus('err', 'مفيش نت');
+                showToast('مفيش نت، العملية ما اتنفذتش. جرّب تاني لما يرجع', 'error');
+                return false;
+            }
             setSyncStatus('saving', 'جاري الحفظ...');
+            // a write that is already sent stays queued, so warn instead of letting the user repeat it
+            const slow = setTimeout(() => netBar('النت ضعيف أو مقطوع، العملية لسه ما اتأكدتش. سيب الصفحة مفتوحة ومتكررهاش'), 8000);
             try {
                 await task();
                 setSyncStatus('ok', '✓ محفوظ تلقائياً');
@@ -822,7 +856,28 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 setSyncStatus('err', 'لم يتم الحفظ');
                 showToast(e.code === 'permission-denied' ? 'ليس لديك صلاحية لهذه العملية' : (e.userMessage || 'تعذر الحفظ، راجع الاتصال'), 'error');
                 return false;
+            } finally {
+                clearTimeout(slow);
+                watchNet();
             }
+        }
+
+        // one submission at a time: a second tap is ignored until the first one finishes
+        function onSubmit(id, handler) {
+            const form = $(id);
+            let busy = false;
+            form.addEventListener('submit', async e => {
+                e.preventDefault();
+                if (busy) return;
+                busy = true;
+                const buttons = [...form.querySelectorAll('button[type="submit"], button:not([type])')];
+                buttons.forEach(b => { b.disabled = true; b.classList.add('opacity-50'); });
+                try { await handler(e); }
+                finally {
+                    busy = false;
+                    buttons.forEach(b => { b.disabled = false; b.classList.remove('opacity-50'); });
+                }
+            });
         }
 
         const stamp = () => ({ pharmacy: current, byUid: me.uid, byName: me.name, createdAt: new Date().toISOString(), createdTs: serverTimestamp() });
@@ -993,7 +1048,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
         }
         let saving = false;
         async function saveDispense() {
-            if (saving) return;
+            if (saving) return showToast('لسه بيحفظ العملية اللي قبلها، استنى', 'error');
             if (!can('dispense')) return;
             const entry = readEntry();
             if (!entry) return;
@@ -1388,7 +1443,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
 
         function renderAll() {
             const maps = computeMaps();
-            renderStats(); renderLogTable(); renderTxTable(); renderInventoryTable(); renderMonthlyReport(); renderRangeReport(); renderDailyReport(); renderSummary(); renderShortage(); renderToday();
+            renderStats(); renderLogTable(); renderTxTable(); renderInventoryTable(); renderMonthlyReport(); renderRangeReport(); renderDailyReport(); renderSummary(); renderShortage(); renderOrder(); renderToday();
         }
 
         function showTab(name) {
@@ -1402,7 +1457,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
 
         let report = 'monthly';
         const reportAllowed = key => key === 'summary' ? can('summary') : key === 'audit' ? can('audit') : key === 'backup' ? can('export') : can('reports');
-        const REPORTS = ['monthly', 'range', 'shortage', 'summary', 'audit', 'backup'];
+        const REPORTS = ['monthly', 'range', 'shortage', 'order', 'summary', 'audit', 'backup'];
         function showReport(key) {
             report = key;
             REPORTS.forEach(k => $('tab-' + k).classList.toggle('hidden', k !== key || !reportAllowed(k)));
@@ -1415,6 +1470,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             if (!me) return;
             if (key === 'audit') loadAudit();
             if (key === 'summary') loadSummary();
+            if (key === 'order') loadOrder();
             loadSelectedPeriods();
         }
         const viewing = key => !$('tab-reports').classList.contains('hidden') && report === key;
@@ -1502,6 +1558,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 e.preventDefault();
                 const text = $('chat-text').value.trim();
                 if (!text || !can('chat')) return;
+                if (!navigator.onLine) return showToast('مفيش نت، الرسالة ما اتبعتتش', 'error');
                 $('chat-text').value = '';
                 $('chat-text').focus();
                 try {
@@ -1526,7 +1583,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 openModal('ann-modal');
             });
             $('ann-duration').addEventListener('change', () => $('ann-until').classList.toggle('hidden', $('ann-duration').value !== 'until'));
-            $('ann-form').addEventListener('submit', async e => {
+            onSubmit('ann-form', async e => {
                 e.preventDefault();
                 const text = $('ann-text').value.trim(), d = $('ann-duration').value;
                 const expiresMs = d === 'until' ? new Date($('ann-until').value).getTime() : Date.now() + Number(d) * 3600000;
@@ -1589,7 +1646,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
         }
         function applyNames() {
             aliases = new Map(state.allItems.flatMap(i => (i.aliases || []).map(a => [a, i.name])));
-            renameRecords(allLogs); renameRecords(allTx); renameTotals(closings);
+            renameRecords(allLogs); renameRecords(allTx); renameTotals(closings); renameRecords(orderOld.logs);
             archive.forEach(v => { renameRecords(v.logs); renameRecords(v.tx); });
             if (combined) { renameRecords(combined.logs); renameRecords(combined.tx); renameTotals(combined.totals); }
         }
@@ -1621,6 +1678,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             combined = null;
             if (viewing('audit')) loadAudit();
             if (viewing('summary')) loadSummary();
+            if (viewing('order')) loadOrder();
             setTitle();
             if (!me.isAdmin) { allLogs = []; allTx = []; closings = []; listenRecords(); }
             refreshView();
@@ -1674,6 +1732,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 catch (e) { console.error(e); showToast('تعذر إقفال الشهر، البيانات لم تتغير', 'error'); }
             }
             setDateLimits();
+            if (me.isAdmin) checkBackup();
             listen(colRef('items'), snap => {
                 state.allItems = fromSnap(snap).sort((a, b) => (a.order || 9999) - (b.order || 9999) || (a.name || '').localeCompare(b.name || '', 'ar'));
                 refreshView();
@@ -1896,7 +1955,106 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             }
         }
 
+        async function backupNow(prefix = 'نسخة_احتياطية') {
+            const all = await fetchRecords('0000-00-00', '9999-99-99');
+            const mine = list => me.isAdmin ? list : list.filter(r => pharmacyOf(r) === current);
+            downloadFile(JSON.stringify({ items: state.allItems, dispenseLogs: mine(all.logs), balanceTx: mine(all.tx) }, null, 2), `${prefix}_${getTodayStr()}.json`, 'application/json');
+            if (me.isAdmin) {
+                $('backup-reminder').classList.add('hidden');
+                setDoc(doc(colRef('meta'), 'backup'), { at: Date.now() }).catch(console.warn);
+            }
+        }
+
+        // admin only: remind after 7 days without a full backup
+        async function checkBackup() {
+            try {
+                const at = (await getDocs(colRef('meta'))).docs.find(d => d.id === 'backup')?.data().at || 0;
+                const days = Math.floor((Date.now() - at) / 86400000);
+                if (at && days < 7) return;
+                $('backup-text').textContent = at ? `💾 عدّى ${days} يوم على آخر نسخة احتياطية` : '💾 نزّل أول نسخة احتياطية، وهفكرك كل أسبوع';
+                $('backup-reminder').classList.remove('hidden');
+            } catch (e) { console.warn(e); }
+        }
+
+        async function chooseRestore(file) {
+            let parsed;
+            try { parsed = JSON.parse(await file.text()); } catch { parsed = null; }
+            if (!parsed || !Array.isArray(parsed.items) || !Array.isArray(parsed.dispenseLogs)) return showToast('الملف ده مش نسخة احتياطية من الموقع', 'error');
+            showConfirm('استرجاع نسخة احتياطية', `الملف "${file.name}" فيه ${parsed.items.length} صنف و${parsed.dispenseLogs.length} حركة صرف و${(parsed.balanceTx || []).length} حركة رصيد. الاسترجاع بيكتب فوق البيانات الحالية. هتنزل نسخة من الوضع الحالي الأول.`,
+                () => run(async () => { await backupNow('قبل_الاسترجاع'); await restoreBackup(parsed); await recalcAll(); }, 'تمت استعادة النسخة'));
+        }
+
+        // suggested order: what the chosen period needs (by the last 30 days), never below the item minimum
+        let orderOld = { key: '', logs: [], from: '' }, orderRows = [];
+        const orderEdits = new Map();
+        const orderStart = () => { const d = new Date(); d.setDate(d.getDate() - 29); return dayStr(d); };
+
+        async function loadOrder() {
+            if (!me || !can('reports')) return;
+            const ph = current, from = orderStart();
+            let logs = [];
+            renderOrder();
+            if (meta.through && from <= meta.through) {
+                const filters = [where('date', '>=', from), where('date', '<=', meta.through)];
+                if (!me.isAdmin) filters.unshift(where('pharmacy', '==', ph));
+                try { logs = renameRecords(fromSnap(await getDocs(query(colRef('dispenseLogs'), ...filters)))); }
+                catch (e) { console.error(e); return showToast('تعذر حساب الطلبية', 'error'); }
+            }
+            if (ph !== current) return;
+            orderOld = { key: ph, logs, from };
+            renderOrder();
+        }
+
+        function renderOrder() {
+            if (!me) return;
+            const ready = orderOld.key === current;
+            orderRows = [];
+            if (!ready) {
+                $('order-note').textContent = '';
+                $('order-body').innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">جاري الحساب...</td></tr>';
+                return;
+            }
+            const today = getTodayStr(), used = {};
+            let first = today;
+            [...orderOld.logs, ...state.dispenseLogs].filter(l => pharmacyOf(l) === current && l.date >= orderOld.from && l.date <= today).forEach(l => {
+                used[l.itemName] = (used[l.itemName] || 0) + Number(l.qty || 0);
+                if (l.date < first) first = l.date;
+            });
+            const span = Math.min(30, Math.max(7, Math.round((new Date(today) - new Date(first)) / 86400000) + 1));
+            const cover = Number($('order-cover').value), maps = computeMaps();
+            for (const item of state.items) {
+                const rem = remainingOf(item, maps), out = num(used[item.name]);
+                const need = Math.ceil(num(Math.max(out / span * cover, minFor(item)) - rem));
+                if (need > 0) orderRows.push({ id: item.id, name: item.name, rem, out, qty: orderEdits.get(current + ':' + item.id) ?? need });
+            }
+            $('order-note').textContent = `محسوب على منصرف آخر ${span} يوم والحد الأدنى. تقدر تعدّل أي رقم قبل الطباعة.`;
+            $('order-body').innerHTML = orderRows.length ? orderRows.map(r => `<tr><td class="px-2 py-2.5 font-bold">${esc(r.name)}</td><td class="px-2 py-2.5 text-center">${r.rem}</td><td class="px-2 py-2.5 text-center">${r.out}</td>
+                <td class="px-2 py-2.5 text-center"><input type="number" min="0" step="any" data-order="${esc(r.id)}" value="${esc(r.qty)}" class="w-20 rounded-lg border border-slate-300 py-1 text-center font-bold"></td></tr>`).join('')
+                : '<tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">مفيش أصناف محتاجة طلبية.</td></tr>';
+        }
+
+        const orderList = () => orderRows.filter(r => Number(r.qty) > 0);
+        function printOrder() {
+            const rows = orderList().map((r, i) => [i + 1, r.name, r.rem, r.out, r.qty]);
+            if (!rows.length) return showToast('مفيش أصناف في الطلبية', 'error');
+            printSheet('طلبية ' + $('order-cover').selectedOptions[0].textContent + ' - ' + getTodayStr(), ['م', 'الصنف', 'المتبقي', 'المنصرف', 'الكمية المطلوبة'], rows, ['الصيدلي', 'أمين المخزن']);
+        }
+
         function initEvents() {
+            window.addEventListener('online', watchNet);
+            window.addEventListener('offline', watchNet);
+            watchNet();
+            $('backup-now').addEventListener('click', () => run(() => backupNow(), 'تم تنزيل النسخة'));
+            $('backup-later').addEventListener('click', () => $('backup-reminder').classList.add('hidden'));
+            $('order-cover').addEventListener('change', () => { orderEdits.clear(); renderOrder(); });
+            $('order-body').addEventListener('input', e => {
+                const row = orderRows.find(r => r.id === e.target.dataset.order);
+                if (!row) return;
+                row.qty = e.target.value;
+                orderEdits.set(current + ':' + row.id, e.target.value);
+            });
+            $('order-print').addEventListener('click', printOrder);
+            $('order-export').addEventListener('click', () => downloadCsv([['الصنف', 'المتبقي', 'المنصرف', 'الكمية المطلوبة'], ...orderList().map(r => [r.name, r.rem, r.out, r.qty])], 'الطلبية'));
             document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
             document.addEventListener('click', handleClick);
             document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', () => ['balance-modal', 'add-item-modal', 'edit-modal', 'user-modal', 'transfer-modal', 'opening-modal', 'rename-modal', 'ann-modal', 'reads-modal'].forEach(closeModal)));
@@ -1955,7 +2113,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 run(() => updateDoc(doc(colRef('items'), id), { [`mins.${current}`]: v }), 'تم حفظ الحد الأدنى');
             });
 
-            $('balance-form').addEventListener('submit', async e => {
+            onSubmit('balance-form', async e => {
                 e.preventDefault();
                 const qty = Number($('bm-qty').value);
                 if (!(qty > 0)) return;
@@ -1970,7 +2128,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 if (ok) closeModal('balance-modal');
             });
 
-            $('opening-form').addEventListener('submit', async e => {
+            onSubmit('opening-form', async e => {
                 e.preventDefault();
                 const item = state.items.find(x => x.id === $('op-item-id').value), v = Number($('op-qty').value);
                 if (!item || !can('opening') || $('op-qty').value === '' || !(v >= 0)) return;
@@ -1985,7 +2143,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 if (ok) closeModal('opening-modal');
             });
 
-            $('rename-form').addEventListener('submit', async e => {
+            onSubmit('rename-form', async e => {
                 e.preventDefault();
                 const item = state.allItems.find(x => x.id === $('rn-item-id').value), name = $('rn-name').value.trim();
                 if (!item || !name || !can('renameItem')) return;
@@ -2025,7 +2183,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
             $('sum-search').addEventListener('input', renderSummary);
             $('sum-export').addEventListener('click', () => downloadCsv(renderSummary(), 'التقرير_المجمع'));
 
-            $('edit-form').addEventListener('submit', async e => {
+            onSubmit('edit-form', async e => {
                 e.preventDefault();
                 const kind = $('em-kind').value, qty = Number($('em-qty').value);
                 if (!(qty > 0)) return;
@@ -2055,7 +2213,7 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 $('new-item-opening').disabled = !can('opening');
                 openModal('add-item-modal');
             });
-            $('add-item-form').addEventListener('submit', async e => {
+            onSubmit('add-item-form', async e => {
                 e.preventDefault();
                 const name = $('new-item-name').value.trim();
                 if (!name) return;
@@ -2120,16 +2278,11 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
                 downloadCsv([['اسم الصنف', 'الافتتاحي', 'المضاف', 'المخصوم', 'المنصرف', 'المتبقي'],
                     ...state.items.map(i => [i.name, num(openingFor(i, current)), num(m.addedByItem[i.name]), num(m.subByItem[i.name]), num(m.dispensedByItem[i.name]), remainingOf(i, m)])], 'الأرصدة');
             });
-            $('export-json').addEventListener('click', () => run(async () => {
-                const all = await fetchRecords('0000-00-00', '9999-99-99');
-                const mine = list => me.isAdmin ? list : list.filter(r => pharmacyOf(r) === current);
-                downloadFile(JSON.stringify({ items: state.allItems, dispenseLogs: mine(all.logs), balanceTx: mine(all.tx) }, null, 2), `نسخة_احتياطية_${getTodayStr()}.json`, 'application/json');
-            }));
-            $('import-json').addEventListener('change', async e => {
+            $('export-json').addEventListener('click', () => run(() => backupNow()));
+            $('import-json').addEventListener('change', e => {
                 const file = e.target.files[0];
                 e.target.value = '';
-                if (!file || !me.isAdmin) return;
-                await run(async () => { await restoreBackup(JSON.parse(await file.text())); await recalcAll(); }, 'تمت استعادة النسخة');
+                if (file && me.isAdmin) chooseRestore(file);
             });
         }
 
