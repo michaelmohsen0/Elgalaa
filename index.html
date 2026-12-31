@@ -2569,9 +2569,19 @@ function rows1(){
     return list};
   if(st==='b')return [['الصيدلي','الكود','النبطشية','البدلات'],...ps.flatMap(p=>p.duties.map(x=>({p,x}))).sort((a,b)=>a.x.d.localeCompare(b.x.d)).map(({p,x})=>[p.name,p.code,duty(x),rest(x).join('، ')])];
   if(st==='c')return [['الصيدلي','الكود','أيام النبطشية','أيام البدل','عدد البدلات'],...ps.map(p=>[p.name,p.code,p.duties.map(x=>short(x.d)+(x.h===6?' +6':'')).join('، '),p.duties.flatMap(rest).join('، '),String(p.duties.flatMap(x=>x.rests).length)])];
-  const max=Math.max(1,...ps.map(p=>p.duties.length));
-  return [['الصيدلي','الكود',...Array(max).fill(['النبطشية','البدلات']).flat()],...ps.map(p=>[p.name,p.code,...Array.from({length:max},(_,i)=>p.duties[i]?[duty(p.duties[i]),rest(p.duties[i]).join('\n')]:['','']).flat()])];
+  // عمود لكل أسبوع: اللي بينزلوا نفس اليوم تواريخهم تحت بعض، والمعتذر مكانه فاضي
+  const m01=month()+'-01';
+  const wd=p=>{const n=Array(7).fill(0);p.duties.forEach(x=>n[day(x.d)]+=x.h===6?.1:1);return n.indexOf(Math.max(...n))};
+  const week=(w,d)=>Math.round((date(d)-date(add(m01,-((day(m01)-w+7)%7))))/6048e5);
+  const low={};ps.forEach(p=>{const w=wd(p);p.duties.forEach(x=>low[w]=Math.min(low[w]??0,week(w,x.d)))});
+  const lines=ps.flatMap(p=>{const w=wd(p),out=[[]];
+    [...p.duties].sort((a,b)=>(a.h===6)-(b.h===6)||a.d.localeCompare(b.d)).forEach(x=>{
+      const c=week(w,x.d)-low[w];let r=out.find(r=>!r[c]);if(!r){r=[];out.push(r)}r[c]=x});
+    return out.map(slots=>({p,slots}))});
+  const max=Math.max(1,...lines.map(l=>l.slots.length));
+  return [['الصيدلي','الكود',...Array(max).fill(['النبطشية','البدلات']).flat()],...lines.map(({p,slots})=>[p.name,p.code,...Array.from({length:max},(_,i)=>slots[i]?[duty(slots[i]),rest(slots[i]).join('\n')]:['','']).flat()])];
 }
+
 function rows2(){
   const ps=sel(2), st=$('rs-s2').value, words=p=>String(p.name).trim().replace(/^د[\.\/]?\s+/,'').split(/\s+/), base=p=>p.short||words(p)[0], first=p=>ps.filter(o=>base(o)===base(p)).length>1?words(p).slice(0,2).join(' '):base(p), names=ps.map(p=>'د. '+first(p)), days=[];
   for(let k=month()+'-01';k.startsWith(month());k=add(k,1))days.push(k);
