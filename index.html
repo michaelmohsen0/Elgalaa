@@ -84,13 +84,13 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-    <div id="login-overlay" class="gate hidden">
+    <div id="login-overlay" class="gate flex">
         <div style="text-align:center;margin-top:8px">
             <img src="icon-192.png" alt="لوجو مستشفى الجلاء التعليمي" class="gate-logo">
             <p style="font-size:25px;font-weight:800;margin-top:14px;text-shadow:0 2px 12px rgba(0,0,0,.6)">مستشفى الجلاء التعليمي</p>
             <p style="font-size:14px;text-shadow:0 1px 8px rgba(0,0,0,.7)">نظام إدارة الصيدليات</p>
         </div>
-        <form id="login-form" class="glass space-y-4" style="margin-top:26px;margin-bottom:20px">
+        <form id="login-form" onsubmit="return false" class="glass space-y-4" style="margin-top:26px;margin-bottom:20px">
             <h2 class="text-lg font-bold">تسجيل الدخول</h2>
             <input type="text" id="login-email" required dir="ltr" placeholder="username / email" autocomplete="username" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
             <input type="password" id="login-password" required placeholder="كلمة السر" autocomplete="current-password" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
