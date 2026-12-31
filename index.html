@@ -2498,7 +2498,10 @@ const official=k=>(latin($('rs-hol').value).match(/\d+/g)||[]).some(n=>k===month
 const isOff=(k,o)=>day(k)===5||official(k)||o.includes(day(k));
 const need=x=>x.c||(x.h===6?1:x.h===12?(day(x.d)===5||official(x.d)?2:1):day(x.d)===5||official(x.d)?4:3);
 const owner=()=>target||me.uid;
-const people=()=>all.filter(p=>p.month===month()&&(p.ph||'er')===ph()).sort((a,b)=>(a.ord??999)-(b.ord??999)||a.name.localeCompare(b.name,'ar'));
+const bare=n=>String(n).trim().replace(/^د[\.\/]?\s+/,'');
+const temp=p=>/^[cx]\d+$/.test(p.uid);
+const unique=list=>list.filter(p=>!temp(p)||!list.some(o=>!temp(o)&&((p.code&&o.code===p.code)||bare(o.name)===bare(p.name)||bare(o.name).startsWith(bare(p.name)+' '))));
+const people=()=>unique(all.filter(p=>p.month===month()&&(p.ph||'er')===ph())).sort((a,b)=>(a.ord??999)-(b.ord??999)||a.name.localeCompare(b.name,'ar'));
 const ghosts=()=>{const done=new Set(people().map(p=>p.uid));return [...latest()].filter(([u])=>!done.has(u)&&carried(u).size).map(([u,p])=>({uid:u,name:p.name,short:p.short,ord:p.ord,ord1:p.ord1,code:p.code,duties:[],leave:{},off:[]}))};
 const rank=p=>{const name=String(p.name).trim().replace(/^د[\.\/]?\s+/,'');
   if(name==='مريم'||name.startsWith('مريم ظريف'))return 0; if(name.startsWith('تسنيم'))return 1;
@@ -2568,10 +2571,10 @@ function rows1(){
   const low={};ps.forEach(p=>{const w=wd(p);p.duties.forEach(x=>low[w]=Math.min(low[w]??99,week(w,x.d)))});
   const lines=ps.flatMap(p=>{const w=wd(p),out=[[]];
     [...p.duties].sort((a,b)=>(a.h===6)-(b.h===6)||(day(a.d)!==w)-(day(b.d)!==w)||a.d.localeCompare(b.d)).forEach(x=>{
-      const c=week(w,x.d)-low[w];let r=out.find(r=>!r[c]);if(!r){r=[];out.push(r)}r[c]=x});
+      const c=week(w,x.d)-low[w];(out[0][c]=out[0][c]||[]).push(x)});
     return out.map(slots=>({p,slots}))});
   const max=Math.max(1,...lines.map(l=>l.slots.length));
-  return [['الصيدلي','الكود',...Array(max).fill(['النبطشية','البدلات']).flat()],...lines.map(({p,slots})=>[p.name,p.code,...Array.from({length:max},(_,i)=>slots[i]?[duty(slots[i]),rest(slots[i]).join('\n')]:['','']).flat()])];
+  return [['الصيدلي','الكود',...Array(max).fill(['النبطشية','البدلات']).flat()],...lines.map(({p,slots})=>[p.name,p.code,...Array.from({length:max},(_,i)=>slots[i]?[slots[i].map(duty).join('\n'),slots[i].flatMap(rest).join('\n')]:['','']).flat()])];
 }
 
 function rows2(){
@@ -2756,7 +2759,7 @@ function watchDuty(force){
   dutyOff=onSnapshot(query(colRef('rosterDuty'),where('days','array-contains',d)),s=>{
     const h=+new Date().toLocaleString('en-US',{hour:'2-digit',hourCycle:'h23',timeZone:'Africa/Cairo'}), night=h>=21||h<9;
     const by={};s.docs.filter(x=>!(night&&(x.data().half||[]).includes(d))).forEach(x=>{const k=x.id.split('_')[2]||'er';(by[k]=by[k]||[]).push(x.data().name)});
-    $('rs-today').textContent=`النبطشي من 9 ص يوم ${short(d)} لحد 9 ص يوم ${short(add(d,1))} - `+Object.entries(by).map(([k,n])=>`صيدلية ${PHARMACIES[k]||k}: ${n.join('، ')}`).join(' | ');
+    $('rs-today').textContent=Object.entries(by).map(([k,n])=>`نبطشي اليوم في ${k==='er'?'الطوارئ':'صيدلية '+(PHARMACIES[k]||k)}: ${n.join(' و ')}`).join(' | ');
     $('rs-today').classList.toggle('hidden',s.empty)},console.warn);
   unsubscribers.push(dutyOff);
 }
