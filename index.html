@@ -81,6 +81,13 @@ header img{width:40px!important;height:40px!important;border-radius:10px}
 .ann{background:#fef2f2;border:2px solid #f87171;border-radius:18px;padding:14px;margin-bottom:12px}
 </style>
     <link rel="stylesheet" href="tailwind.css">
+<style>
+#rs-t1 tr:first-child th,#print-area th{background:#075985!important;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#rs-t1 td,#print-area td{line-height:1.5;vertical-align:middle}
+#rs-t1 td::first-line{font-weight:700}
+#rs-t1 td:first-child{font-weight:700;white-space:nowrap}
+#tab-roster #rs-t1 tr.pe td{border-bottom:3px solid #075985}
+</style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
@@ -2554,6 +2561,7 @@ const cls=(c,h='')=>{
   const k={'راحة':'b','ر':'b','///':'o','/':'o','أوف':'w','أ':'w','اعتيادي':'l','ع':'l','إجازة':'j','إ':'j','عيد':'j','ن':'n','12':'h','+6':'v'}[c]||(c.endsWith('\u2063')?'n':c.endsWith('(12)')?'h':c.endsWith('+6')?'v':'');
   return k?'c-'+k:'';
 };
+let pairW=[];
 function rows1(){
   const st=$('rs-s1').value, start=day(month()+'-01');
   const head=p=>(p.duties.find(x=>x.h!==6)||p.duties[0]).d, rank=k=>(day(k)-start+7)%7;
@@ -2571,12 +2579,20 @@ function rows1(){
   const low={};ps.forEach(p=>{const w=wd(p);p.duties.forEach(x=>low[w]=Math.min(low[w]??99,week(w,x.d)))});
   const lines=ps.flatMap(p=>{const w=wd(p),out=[[]];
     [...p.duties].sort((a,b)=>(a.h===6)-(b.h===6)||(day(a.d)!==w)-(day(b.d)!==w)||a.d.localeCompare(b.d)).forEach(x=>{
-      const c=week(w,x.d)-low[w];(out[0][c]=out[0][c]||[]).push(x)});
+      let c=week(w,x.d)-low[w];
+      if(out[0][c]){let e=c-1;while(e>=0&&out[0][e])e--;if(e>=0)c=e}
+      (out[0][c]=out[0][c]||[]).push(x)});
     return out.map(slots=>({p,slots}))});
+  pairW=lines.map(l=>wd(l.p));
   const max=Math.max(1,...lines.map(l=>l.slots.length));
   return [['الصيدلي','الكود',...Array(max).fill(['النبطشية','البدلات']).flat()],...lines.map(({p,slots})=>[p.name,p.code,...Array.from({length:max},(_,i)=>slots[i]?[slots[i].map(duty).join('\n'),slots[i].flatMap(rest).join('\n')]:['','']).flat()])];
 }
 
+// خط فاصل بين كل اتنين بينزلوا نفس اليوم
+function markPairs(){
+  if($('rs-s1').value!=='a')return;
+  $('rs-t1').querySelectorAll('tr').forEach((tr,i)=>tr.classList.toggle('pe',i>0&&pairW[i-1]!==pairW[i]));
+}
 function rows2(){
   const ps=sel(2), st=$('rs-s2').value, words=p=>String(p.name).trim().replace(/^د[\.\/]?\s+/,'').split(/\s+/), base=p=>p.short||words(p)[0], first=p=>ps.filter(o=>base(o)===base(p)).length>1?words(p).slice(0,2).join(' '):base(p), names=ps.map(p=>'د. '+first(p)), days=[];
   for(let k=month()+'-01';k.startsWith(month());k=add(k,1))days.push(k);
@@ -2620,7 +2636,7 @@ function tables(){
   $('rs-t2').classList.toggle('two',$('rs-s2').value!=='b');
   $('rs-picks').innerHTML=[1,2].map(n=>`<p>الجدول ${n}: `+people().map(p=>`<span class="inline-block mx-1"><input type="checkbox" data-n="${n}" value="${esc(p.uid)}" ${(cfg()['hide'+n]||[]).includes(p.uid)?'':'checked'}> ${esc(p.name)}${me.isAdmin?` <button type="button" data-edit="${esc(p.uid)}">تعديل</button>`:''}</span>`).join('')+'</p>').join('');
   $('rs-h1').innerHTML=headParts().map(t=>`<span>${esc(t)}</span>`).join(''); $('rs-h2').textContent=workTitle();
-  $('rs-t1').innerHTML=html(rows1()); $('rs-t2').innerHTML=html(rows2());
+  $('rs-t1').innerHTML=html(rows1()); markPairs(); $('rs-t2').innerHTML=html(rows2());
 }
 function settings(){
   const c=cfg();
